@@ -12,16 +12,16 @@ import {share} from './print.js'
 
 let slide=0
 const slides=[
-  ['helmet','Helmet Zone','هيلمت زون','A black racing helmet with the Malath emblem','خوذة سباق سوداء تحمل شعار ملاذ'],
+  ['helmet','Helmet Zone','هيلمت زون','A red and black helmet-shaped coffee kiosk serving customers','كشك قهوة أحمر وأسود على شكل خوذة يخدم الزبائن'],
   ['plaza','The destination','الوجهة','Helmet kiosks illuminated at night','أكشاك على شكل خوذات مضاءة ليلاً'],
   ['coffee','Inside the kiosk','داخل الكشك','Coffee service at a helmet kiosk','تقديم القهوة في كشك على شكل خوذة']
 ]
-const nav=[['experience','Discover','اكتشف'],['register','Register','التسجيل'],['connect','Connect','تواصل']]
+const nav=[['discover','Discover','اكتشف'],['register','Register','التسجيل'],['connect','Connect','تواصل']]
 function visitor(){
   const links=id=>offsite(id,state.links[id])?`href="${esc(state.links[id])}" target="_blank" rel="noopener noreferrer"`:`href="#${id}"`
   $('#app').innerHTML=`
     <header><div class="wrap top">${logo()}
-      <nav>${nav.map(([id,en,ar],i)=>`<a href="#${id}" class="${!i?'active':''}">${t(en,ar)}</a>`).join('')}</nav>
+      <nav>${nav.map(([id,en,ar],i)=>`<a href="/${id}" class="${!i?'active':''}">${t(en,ar)}</a>`).join('')}</nav>
       <div class="head-actions">${languages()}<span class="divider"></span>
       <button class="share" data-do="share" aria-label="${t('Share QR','مشاركة الرمز')}">${icon('QrCode',19)}<span>${t('Share QR','مشاركة الرمز')}</span></button>
       <button class="mobile-menu" aria-expanded="false" aria-label="${t('Navigation','القائمة')}" data-do="menu">${icon('Menu',23)}</button></div>
@@ -33,7 +33,7 @@ function visitor(){
         <div class="intro">
           <div class="eyebrow"><i class="stripes"></i>${t('A Malath project','مشروع من ملاذ')}</div>
           <h1>${t('HELMET <em>ZONE</em>','هيلمت <em>زون</em>')}</h1>
-          <p>${t('Helmet-shaped kiosks bring riders, local brands and investors together in Abu Dhabi.','أكشاك على شكل خوذات تجمع هواة الدراجات النارية والعلامات المحلية والمستثمرين في أبوظبي.')}</p>
+          <p>${t('Coffee, community and opportunity. Discover Malath’s helmet-shaped coffee kiosks in Abu Dhabi.','قهوة ومجتمع وفرص. اكتشف أكشاك القهوة من ملاذ بتصميم مستوحى من الخوذة في أبوظبي.')}</p>
           <div class="cta"><a class="btn red" ${links('video')} data-item="video">${icon('Play',18)}${t('Watch project film','شاهد فيلم المشروع')}</a>
           <a class="btn outline" ${links('story')} data-item="story">${icon('Headphones',19)}${t('Malath’s story','قصة ملاذ')}</a></div>
         </div>
@@ -63,14 +63,30 @@ function visitor(){
     </div></main>
     <footer><div class="wrap foot">${logo()}<span>© ${new Date().getFullYear()} ${t('Malath Investment','ملاذ للاستثمار')}</span>
     <a href="#admin">${icon('LockKeyhole',15)} ${t('Staff access','دخول الموظفين')}</a></div></footer>`
+  const page=location.pathname.replace(/\/$/,'')
+  if(page==='/discover'){
+    document.querySelector('.lower').remove()
+  }else if(page==='/register'||page==='/connect'){
+    document.querySelector('.hero').remove()
+    document.querySelector(page==='/register'?'#connect':'#register').remove()
+    document.querySelector('.lower').classList.add('standalone')
+    const section=document.querySelector('.lower section')
+    const intro=document.createElement('p')
+    intro.className='page-intro'
+    intro.textContent=page==='/register'?t('Be part of Helmet Zone. Register as an investor, an individual rider or a motorcycle club.','كن جزءاً من هيلمت زون. سجّل كمستثمر أو درّاج مستقل أو نادي دراجات نارية.'):t('Listen, explore and keep in touch with Malath.','استمع واكتشف وابق على تواصل مع ملاذ.')
+    section.querySelector('.title').after(intro)
+  }
+  const label=nav.find(([id])=>page==='/'+id)
+  if(label)document.title=t(label[1],label[2])+' | '+t('Helmet Zone by Malath','هيلمت زون من ملاذ')
   drawSlide()
   const hero=$('.hero')
   let start
-  hero.ontouchstart=e=>{start=e.touches[0].clientX}
-  hero.ontouchend=e=>{const delta=start-e.changedTouches[0].clientX;if(Math.abs(delta)>64)drawSlide(delta>0?1:-1)}
+  if(hero)hero.ontouchstart=e=>{start=e.touches[0].clientX}
+  if(hero)hero.ontouchend=e=>{const delta=start-e.changedTouches[0].clientX;if(Math.abs(delta)>64)drawSlide(delta>0?1:-1)}
   updateNav()
 }
 function drawSlide(by=0){
+  if(!$('.hero'))return
   slide=(slide+by+slides.length)%slides.length
   document.querySelectorAll('.gallery img').forEach((img,i)=>{img.classList.toggle('current',i===slide);img.setAttribute('aria-hidden',i!==slide)})
   $('.hero').classList.toggle('scenic',slide!==0)
@@ -78,13 +94,12 @@ function drawSlide(by=0){
   $('.track i').style.transform=`translateX(${slide*100}%)`
 }
 function updateNav(){
-  if(!$('nav'))return
-  let active='experience'
-  for(const [id] of nav)if($('#'+id).getBoundingClientRect().top < innerHeight*.47)active=id
-  if(scrollY>80 && scrollY+innerHeight>=document.documentElement.scrollHeight-3)active='connect'
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active))
+  document.querySelectorAll('nav a').forEach(a=>{
+    const active=a.pathname===location.pathname||location.pathname==='/'&&a.pathname==='/discover'
+    a.classList.toggle('active',active)
+    if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+  })
 }
-window.addEventListener('scroll',updateNav,{passive:true})
 function clearSheet(){
   if(sheet.open)sheet.close()
   if(sheet.querySelector('#feedback'))document.body.append($('#feedback'))
@@ -105,7 +120,7 @@ async function route(reset=false){
   language()
   if(id==='admin'||id.startsWith('admin/'))return showAdmin(id.split('/')[1])
   if(reset||!$('.hero'))visitor()
-  if(nav.some(row=>row[0]===id)){
+  if(nav.some(row=>row[0]===id) && $('#'+id)){
     $('header').classList.remove('expanded')
     $('.mobile-menu').setAttribute('aria-expanded','false')
     $('#'+id).scrollIntoView()

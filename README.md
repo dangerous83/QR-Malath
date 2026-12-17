@@ -52,4 +52,4 @@ The master and registration routes can also use external HTTPS destinations. Res
 
 Monitor storage operations and errors. This setup uses one small private object per event and registration. The dashboard aggregates event names and reads lead batches on demand. For larger campaigns, schedule archival, add distributed rate limits at the hosting edge and consider indexed database storage. Built-in rate limits are per running instance. Retain backups of settings and leads. If a media host changes filenames, update the corresponding destination in the QR library.
 
-Source imagery includes Malath-provided logos, website images of the kiosks and community, and a campaign helmet illustration. The hero helmet is a campaign visual. The actual kiosk concept appears in the gallery and film.
+Source imagery uses Malath-provided logos and original generated campaign visualizations of black and red helmet-shaped coffee kiosks. Visualizations illustrate the concept. The project film remains the existing Malath film.

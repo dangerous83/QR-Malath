@@ -34,7 +34,7 @@ nav a.active::after,nav a:hover::after{transform:scaleX(1)}
 .gallery,.gallery img,.gallery:after,.feature img,.feature:after{position:absolute;inset:0;width:100%;height:100%}
 .gallery,.feature img{z-index:-2}
 .gallery img{object-fit:cover;object-position:50% 54%;opacity:0;transform:scale(1.04);transition:opacity .65s,transform 1s cubic-bezier(.2,.6,.3,1)}
-.gallery img:first-child{object-fit:contain;object-position:100% center}
+.gallery img:first-child{object-fit:contain;object-position:100% center;mask-image:linear-gradient(90deg,transparent 18%,black 55%)}
 .gallery img.current{opacity:1;transform:scale(1)}
 .gallery:after,.feature:after{content:'';background:linear-gradient(90deg,#030303 3%,#03030380 27%,transparent 54%),linear-gradient(0deg,#060606b3,transparent 22%)}
 .scenic .gallery:after{background:linear-gradient(90deg,#050505 0%,#060606db 24%,#0002 78%),linear-gradient(0deg,#000b,transparent 36%)}
@@ -119,7 +119,7 @@ nav{display:none}.mobile-menu{display:flex;padding:6px}
 .top{height:64px}.head-actions{gap:14px}.share{padding:9px}.share span,.divider{display:none}
 .inside{align-items:flex-end;min-height:0;padding-top:clamp(254px,70vw,420px);padding-bottom:76px}
 .gallery{height:clamp(290px,76vw,460px)}
-.gallery img:first-child,.gallery img{object-fit:cover;object-position:73% center}
+.gallery img:first-child,.gallery img{object-fit:cover;object-position:73% center;mask-image:none}
 .gallery:after,.scenic .gallery:after{background:linear-gradient(0deg,#030303 1%,#030303a3 15%,transparent 36%),linear-gradient(90deg,#0004,transparent 30%)}
 [dir=rtl] .gallery img:first-child.current{transform:scaleX(-1);object-position:73% center;mask-image:none}
 [dir=rtl] h1{font-size:clamp(50px,13vw,76px)}
@@ -141,3 +141,5 @@ h1{font-size:clamp(48px,13.9vw,85px);margin:14px 0}
 }
 @media(max-width:370px){.cta .btn{padding-inline:6px;font-size:12px;gap:4px;min-width:0;white-space:normal}.cta .btn svg{width:15px}.track{width:28px}.carousel{gap:6px}.channel{padding:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.standalone{min-height:calc(100dvh - 185px);padding-top:30px}.page-intro{color:#bbb;max-width:42em;margin:0 0 30px;font-size:18px}.standalone .feature{min-height:300px}.standalone .connect-grid{margin-top:34px}.standalone .channel{min-height:130px}@media(max-width:680px){.standalone .feature{min-height:200px}.page-intro{font-size:16px}}
