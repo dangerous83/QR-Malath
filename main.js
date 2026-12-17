@@ -13,7 +13,6 @@ import {share} from './print.js'
 let slide=0
 let slideTimer
 let slidePaused=matchMedia('(prefers-reduced-motion: reduce)').matches
-let hoverHero=false
 function autoplayButton(){
   const button=$('[data-do="autoplay"]')
   if(!button)return
@@ -27,21 +26,27 @@ function scheduleSlide(){
   if(!$('.hero'))return
   slideTimer=setTimeout(()=>{
     const hero=$('.hero')
-    if(hero && !slidePaused && !hoverHero && !document.hidden && !sheet.open && (!hero.contains(document.activeElement)||document.activeElement?.matches('[data-do=autoplay]')) && hero.getBoundingClientRect().bottom>80)drawSlide(1)
+    if(hero && !slidePaused && !document.hidden && !sheet.open && !hero.querySelector(':focus-visible:not([data-do=autoplay])') && hero.getBoundingClientRect().bottom>80)drawSlide(1)
     scheduleSlide()
   },5000)
 }
 document.addEventListener('visibilitychange',scheduleSlide)
 const slides=[
-  ['helmet','Helmet Zone','هيلمت زون','A red and black helmet-shaped coffee kiosk serving customers','كشك قهوة أحمر وأسود على شكل خوذة يخدم الزبائن'],
-  ['plaza','The destination','الوجهة','Helmet kiosks illuminated at night','أكشاك على شكل خوذات مضاءة ليلاً'],
-  ['coffee','Inside the kiosk','داخل الكشك','Coffee service at a helmet kiosk','تقديم القهوة في كشك على شكل خوذة']
+  ['helmet','Helmet Zone','هيلمت زون','A motorcyclist pulls up to the helmet-shaped coffee kiosk at night','درّاج يصل ليلاً إلى كشك القهوة المصمم على شكل خوذة'],
+  ['plaza','The destination','الوجهة','Two riders chatting over coffee beside a motorcycle at the kiosk','درّاجان يتبادلان الحديث بجوار دراجة نارية أمام كشك القهوة'],
+  ['coffee','Inside the kiosk','داخل الكشك','A barista pours milk into a latte for a rider','باريستا يصب الحليب في قهوة أحد الدرّاجين']
 ]
 const nav=[['discover','Discover','اكتشف'],['register','Register','التسجيل'],['connect','Connect','تواصل']]
 function visitor(){
   clearTimeout(slideTimer)
-  hoverHero=false
   const links=id=>offsite(id,state.links[id])?`href="${esc(state.links[id])}" target="_blank" rel="noopener noreferrer"`:`href="#${id}"`
+  const page=location.pathname.replace(/\/$/,'')||'/discover'
+  const channels=[['anthem','Music2'],['website','Globe'],['instagram','instagram'],['whatsapp','whatsapp']]
+  const allOptions=[['video','Clapperboard'],['story','Headphones'],['investors','TrendingUp'],['riders','Motorbike'],...channels]
+  const menu=page==='/menu'
+  const register=page==='/register'
+  const title=menu?name('master'):register?t('Get involved','انضم إلينا'):t('Connect with Malath','تواصل مع ملاذ')
+  const description=register?t('Be part of Helmet Zone. Register as an investor, an individual rider or a motorcycle club.','كن جزءاً من هيلمت زون. سجّل كمستثمر أو درّاج مستقل أو نادي دراجات نارية.'):t('Listen, explore and keep in touch with Malath.','استمع واكتشف وابق على تواصل مع ملاذ.')
   $('#app').innerHTML=`
     <header><div class="wrap top">${logo()}
       <nav>${nav.map(([id,en,ar],i)=>`<a href="/${id}" class="${!i?'active':''}">${t(en,ar)}</a>`).join('')}</nav>
@@ -50,6 +55,7 @@ function visitor(){
       <button class="mobile-menu" aria-expanded="false" aria-label="${t('Navigation','القائمة')}" data-do="menu">${icon('Menu',23)}</button></div>
     </div></header>
     <main>
+    ${page==='/discover'?`
     <section id="experience" class="hero">
       <div class="gallery" dir="ltr">${slides.map(([key,,,en,ar],i)=>`<img class="${slide===i?'current':''}" fetchpriority="${i?'low':'high'}" src="/${key}.webp" alt="${t(en,ar)}" aria-hidden="${i!==slide}">`).join('')}</div>
       <div class="wrap inside">
@@ -70,45 +76,30 @@ function visitor(){
         </div>
       </div>
     </section>
-    <div class="wrap lower">
-    <section id="register">
-      <h2 class="title"><i class="stripes"></i>${t('Get involved','انضم إلينا')}</h2>
+    `:`
+    <div class="wrap lower standalone">
+    <section id="${page.slice(1)}">
+      <h1 class="title"><i class="stripes"></i>${title}</h1>
+      ${menu?'':`<p class="page-intro">${description}</p>`}
+      ${register?`
       <div class="register-grid">${[
         ['investors','invest','TrendingUp','Investors','المستثمرون','Register your interest','سجّل اهتمامك'],
         ['riders','riders','Motorbike','Riders & clubs','الدراجون والنوادي','Join the community','انضم إلى مجتمعنا']
       ].map(([id,image,glyph,en,ar,action,actionAr])=>`<a class="feature" ${links(id)} data-item="${id}">
         <img src="/${image}.webp" alt=""><div class="f-text"><span class="symbol">${icon(glyph,27)}</span>
         <h3>${t(en,ar)}</h3><div>${t(action,actionAr)} ${icon('ArrowRight',18)}</div></div></a>`).join('')}</div>
+      `:`
+      <div class="connect-grid">${(menu?allOptions:channels).map(([id,i])=>`<a class="channel" ${links(id)} data-item="${id}">${icon(i,23)}<span>${name(id)}</span>${icon(offsite(id,state.links[id])?'ArrowUpRight':media.includes(id)?'Play':'ArrowRight',17)}</a>`).join('')}</div>
+      `}
     </section>
-    <section id="connect">
-      <h2 class="title"><i class="stripes"></i>${t('Connect with Malath','تواصل مع ملاذ')}</h2>
-      <div class="connect-grid">${[['anthem','Music2'],['website','Globe'],['instagram','instagram'],['whatsapp','whatsapp']].map(([id,i])=>`<a class="channel" ${links(id)} data-item="${id}">${icon(i,23)}<span>${name(id)}</span>${icon(id==='anthem'?'Play':'ArrowUpRight',17)}</a>`).join('')}</div>
-    </section>
-    </div></main>
+    </div>`}</main>
     <footer><div class="wrap foot">${logo()}<span>© ${new Date().getFullYear()} ${t('Malath Investment','ملاذ للاستثمار')}</span>
     <a href="#admin">${icon('LockKeyhole',15)} ${t('Staff access','دخول الموظفين')}</a></div></footer>`
-  const page=location.pathname.replace(/\/$/,'')
-  if(page==='/discover'){
-    document.querySelector('.lower').remove()
-  }else if(page==='/register'||page==='/connect'){
-    document.querySelector('.hero').remove()
-    document.querySelector(page==='/register'?'#connect':'#register').remove()
-    document.querySelector('.lower').classList.add('standalone')
-    const section=document.querySelector('.lower section')
-    const intro=document.createElement('p')
-    intro.className='page-intro'
-    intro.textContent=page==='/register'?t('Be part of Helmet Zone. Register as an investor, an individual rider or a motorcycle club.','كن جزءاً من هيلمت زون. سجّل كمستثمر أو درّاج مستقل أو نادي دراجات نارية.'):t('Listen, explore and keep in touch with Malath.','استمع واكتشف وابق على تواصل مع ملاذ.')
-    section.querySelector('.title').after(intro)
-  }
   const label=nav.find(([id])=>page==='/'+id)
   if(label)document.title=t(label[1],label[2])+' | '+t('Helmet Zone by Malath','هيلمت زون من ملاذ')
   drawSlide()
   autoplayButton()
   const hero=$('.hero')
-  if(hero){
-    hero.onpointerenter=e=>{if(e.pointerType==='mouse')hoverHero=true}
-    hero.onpointerleave=()=>{hoverHero=false;scheduleSlide()}
-  }
   let start
   if(hero)hero.ontouchstart=e=>{start=e.touches[0].clientX}
   if(hero)hero.ontouchend=e=>{const delta=start-e.changedTouches[0].clientX;if(Math.abs(delta)>64)drawSlide(delta>0?1:-1)}
@@ -149,7 +140,8 @@ async function route(reset=false){
   clearSheet()
   language()
   if(id==='admin'||id.startsWith('admin/'))return showAdmin(id.split('/')[1])
-  if(reset||!$('.hero'))visitor()
+  if(reset||!$('header nav'))visitor()
+  if(nav.some(row=>row[0]===id) && location.pathname!=='/'+id)return location.replace('/'+id)
   if(nav.some(row=>row[0]===id) && $('#'+id)){
     $('header').classList.remove('expanded')
     $('.mobile-menu').setAttribute('aria-expanded','false')

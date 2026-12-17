@@ -75,8 +75,10 @@ export default async function campaign(req,res) {
         await event('scan',scan).catch(()=>console.warn('Analytics write failed'))
       }
       res.statusCode=302
-      const target = offsite(scan,links[scan]) ? new URL(links[scan]).href : builtIn(scan).replace('/','/?from=qr')
-      res.setHeader('Location',target)
+      const custom = offsite(scan,links[scan])
+      const target = new URL(custom ? links[scan] : builtIn(scan),url)
+      if(!custom)target.searchParams.set('from','qr')
+      res.setHeader('Location',custom ? target.href : target.pathname+target.search+target.hash)
       return res.end()
     }
     if (req.method==='GET') {

@@ -7,7 +7,7 @@ const vite=dev ? await (await import('vite')).createServer({server:{middlewareMo
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'}
 const server=createServer(async(req,res)=>{
   const url = new URL(req.url,'http://localhost')
-  const path = ['/','/discover','/register','/connect'].includes(url.pathname.replace(/\/$/,'')||'/')?'/index.html':url.pathname
+  const path = ['/','/discover','/menu','/register','/connect'].includes(url.pathname.replace(/\/$/,'')||'/')?'/index.html':url.pathname
   if(path==='/api/campaign'||path.startsWith('/q/'))return campaign(req,res)
   if(vite) return vite.middlewares(req,res)
   try{

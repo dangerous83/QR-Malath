@@ -24,7 +24,7 @@ export const defaults = Object.freeze({
 export function offsite(id, value) {
   return !!value && !media.includes(id)
 }
-export const builtIn = id => id === 'master' ? '/' : '/#'+id
+export const builtIn = id => id === 'master' ? '/menu' : '/#'+id
 export function supportedUrl(id, text) {
   if (!text) return !external.includes(id)
   try {

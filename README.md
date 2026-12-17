@@ -30,7 +30,7 @@ Sign in at /#admin. Choose **Edit** in the QR library. Updating a link changes w
 
 | Stable path | Default experience |
 | --- | --- |
-| /q/master | All eight options |
+| /q/master | All eight options on /menu. Home and /discover show the slideshow only. |
 | /q/video | Existing Malath kiosk film |
 | /q/story | Written bilingual story until Aoun's approved narration is linked |
 | /q/investors | Investor form |

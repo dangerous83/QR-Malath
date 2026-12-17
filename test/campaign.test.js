@@ -25,7 +25,7 @@ test('All codes redirect. Changing the website destination preserves its printed
     const res=await scan(k)
     assert.equal(res.status,302)
     assert.match(res.headers.get('cache-control'),/no-store/)
-    assert.equal(res.headers.get('location'), ['website','instagram','whatsapp'].includes(k)?v:'/?from=qr'+(k==='master'?'':'#'+k))
+    assert.equal(res.headers.get('location'), ['website','instagram','whatsapp'].includes(k)?v:k==='master'?'/menu?from=qr':'/?from=qr#'+k)
   }
   const cookie=await admin()
   const update={id:'website',previous:defaults.website,value:'https://malathinvestment.com/helmet-system'}
