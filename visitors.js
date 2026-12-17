@@ -10,6 +10,10 @@ function player(text,audio,title){
     const slug=url.pathname.split('/').pop()
     if(/^\d+$/.test(slug))embed='https://player.vimeo.com/video/'+slug
   }
+  if(host==='drive.google.com'){
+    const file=url.pathname.match(/^\/file\/d\/([a-zA-Z0-9_-]+)(?:\/|$)/)?.[1]||url.searchParams.get('id')
+    if(file && /^[a-zA-Z0-9_-]+$/.test(file))embed='https://drive.google.com/file/d/'+file+'/preview'
+  }
   const tag=audio||/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)?'audio':'video'
   if(embed)return `<iframe class="movie" title="${title}" allow="autoplay; fullscreen; picture-in-picture" src="${embed}" allowfullscreen></iframe>`
   return `<${tag} ${tag==='video'?'poster="/plaza.webp"':''} class="${tag==='video'?'movie':'sound'}" controls playsinline preload="metadata" src="${esc(text)}"></${tag}>`
