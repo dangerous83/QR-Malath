@@ -2,6 +2,12 @@
 
 A bilingual campaign site with nine stable redirect paths, an English and Arabic visitor experience, two registration forms, a private staff area, scan reports and QR downloads. This repository contains source, brand assets and tests. Lead data and admin credentials live outside Git.
 
+## Open on Windows
+
+[Download the repository ZIP](https://github.com/dangerous83/QR-Malath/archive/refs/heads/main.zip), extract the folder, and open **Start-Helmet-Zone.cmd**. Install Node.js 24 first if it is missing. The first launch needs internet access to install dependencies. The launcher opens the app in your browser and shows the location of your private local staff key. Keep the command window open while using the app.
+
+To try the dashboard, choose Staff access in the footer and paste the key saved in `%USERPROFILE%\.malath-helmet-zone\local-staff-key.txt`. The launcher stores registrations and settings in a private directory on this computer, separate from any hosted service. It selects a free local port at each launch. The local test codes point to this computer and cannot be used as campaign codes.
+
 ## Run on a computer or server
 
 Use Node 24 and npm. Run `npm ci` and `npm test`. Create a private `.env` with `ADMIN_KEY` set to at least 24 random characters. Generate a key with `node -p "require('node:crypto').randomBytes(32).toString('base64url')"`. Never put it in a client build variable.
