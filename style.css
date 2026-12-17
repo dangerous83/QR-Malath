@@ -139,5 +139,5 @@ h1{font-size:clamp(48px,13.9vw,85px);margin:14px 0}
 .foot>a:last-child{font-size:12px}.foot .brand{display:none}
 .lower{padding-bottom:34px}
 }
-@media(max-width:370px){.cta .btn{padding-inline:6px;font-size:12px;gap:4px}.track{width:28px}.carousel{gap:6px}.channel{padding:13px}}
+@media(max-width:370px){.cta .btn{padding-inline:6px;font-size:12px;gap:4px;min-width:0;white-space:normal}.cta .btn svg{width:15px}.track{width:28px}.carousel{gap:6px}.channel{padding:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
