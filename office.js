@@ -12,7 +12,7 @@ function login(){
     <h2>${t('Staff sign in','دخول الموظفين')}</h2>
     <p class="muted">${t('Manage Helmet Zone links, scans and registrations.','إدارة روابط هيلمت زون وعمليات المسح والتسجيلات.')}</p>
     <input hidden name="username" value="Malath" autocomplete="username">
-    <label>${t('Admin access key','مفتاح الدخول')}<input name="key" type="password" autocomplete="current-password" required dir="ltr"></label>
+    <label>${t('Password','كلمة المرور')}<input name="key" type="password" autocomplete="current-password" required dir="ltr"></label>
     <p class="error" role="alert"></p>
     <button class="btn red wide">${t('Sign in','تسجيل الدخول')}</button></form>`
   $('.login').onsubmit=async e=>{
@@ -21,7 +21,7 @@ function login(){
       await api('login',{key:e.target.elements.key.value})
       Object.assign(state,await api('info'))
       await showAdmin()
-    }catch{$('.login .error').textContent=t('Unable to sign in. Check the key or try again later.','تعذر تسجيل الدخول. تحقق من المفتاح أو حاول لاحقاً.')}
+    }catch{$('.login .error').textContent=t('Unable to sign in. Check the password or try again later.','تعذر تسجيل الدخول. تحقق من كلمة المرور أو حاول لاحقاً.')}
   }
 }
 export async function showAdmin(page='codes'){

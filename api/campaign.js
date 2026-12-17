@@ -1,9 +1,16 @@
-import { randomUUID, createHash, createHmac, timingSafeEqual } from 'node:crypto'
+import { randomUUID, createHash, createHmac, timingSafeEqual, scryptSync } from 'node:crypto'
 import { codes, defaults, supportedUrl, builtIn, offsite } from '../catalog.js'
 import { read, save, keys, remove, connected } from '../store.js'
 
 const secret = process.env.ADMIN_KEY || ''
 const hasKey = secret.length >= 24
+const passwordHash = process.env.ADMIN_PASSWORD_HASH || ''
+function verifyPassword(value) {
+  if (!passwordHash) return equal(value, secret)
+  const [kind, salt, hash] = passwordHash.split(':')
+  if (kind !== 'scrypt' || !/^[a-f0-9]{32}$/.test(salt) || !/^[a-f0-9]{128}$/.test(hash)) return false
+  return equal(scryptSync(value, salt, 64).toString('hex'), hash)
+}
 const origin = process.env.PUBLIC_ORIGIN?.replace(/\/$/, '') || ''
 const limited = new Map()
 function limit(req, group, count) {
@@ -18,7 +25,7 @@ function equal(a,b) {
   const digest = s=>createHash('sha256').update(s).digest()
   return timingSafeEqual(digest(a),digest(b))
 }
-const sign = x => createHmac('sha256',secret).update('login:'+x).digest('hex')
+const sign = x => createHmac('sha256',secret).update('login:'+passwordHash+':'+x).digest('hex')
 function signedIn(req) {
   const value = req.headers.cookie?.match(/(?:^|;\s*)hz_admin=(\d+)\.([a-f0-9]{64})(?:;|$)/)
   return !!(hasKey && value && Number(value[1])>Date.now() && equal(sign(value[1]),value[2]))
@@ -100,7 +107,7 @@ export default async function campaign(req,res) {
     try {body=await jsonBody(req)}catch{return error(400,'body')}
     if(!body || typeof body!=='object')return error(400,'body')
     if(op==='login' || op==='logout'){
-      if(op==='login' && (limit(req,'login',10) || !hasKey || !equal(clean(body.key),secret)))return error(401,'login')
+      if(op==='login' && (limit(req,'login',10) || !hasKey || !verifyPassword(clean(body.key))))return error(401,'login')
       const expires=String(Date.now()+8*3600000)
       const cookie=op==='logout'?'':expires+'.'+sign(expires)
       res.setHeader('Set-Cookie','hz_admin='+cookie+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(cookie?28800:0)+(process.env.VERCEL || origin.startsWith('https:') || req.headers['x-forwarded-proto']==='https'?'; Secure':''))

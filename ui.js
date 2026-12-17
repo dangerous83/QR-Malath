@@ -39,4 +39,4 @@ export function download(blob,file) {
   setTimeout(()=>URL.revokeObjectURL(link.href),20000)
 }
 export const languages=()=>`<button class="lang" data-do="language" lang="${t('ar','en')}">${icon('Globe',17)} ${t('العربية','English')}</button>`
-export const logo=()=>`<a class="brand" href="/" aria-label="${t('Malath home','ملاذ')}"><img width="78" height="37" src="/malath.webp" alt="ملاذ"><span>MALATH</span></a>`
+export const logo=()=>`<a class="brand" href="/" aria-label="${t('Malath home','ملاذ')}"><img width="78" height="37" src="/malath.webp" alt="ملاذ"></a>`
