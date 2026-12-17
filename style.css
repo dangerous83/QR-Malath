@@ -163,3 +163,19 @@ nav{display:none}.mobile-menu{display:flex;padding:6px}
  .gallery img:first-child{object-position:97% center}
  .gallery img:last-child{object-position:86% center}
 }
+
+/* Keep every route within the available screen, including browser toolbars. */
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#app>header,#app>footer{flex:none}
+#app>main{flex:1;min-height:0;overflow:auto;overscroll-behavior-y:contain;display:flex;flex-direction:column}
+#app>main>.hero{flex:1 0 auto;display:flex;flex-direction:column}
+.hero .inside{min-height:0;flex:1}
+#app>main>.standalone{min-height:0;flex:1 0 auto;display:flex;align-items:center;padding-block:32px}
+.standalone>section{width:100%;padding-top:0}
+#menu{padding-top:0}
+#app>#office{padding-block:32px}
+@media(max-width:680px){
+ #app>main>.standalone{padding-block:24px}
+ .hero .inside{padding-top:clamp(230px,34dvh,340px)}
+ .gallery{height:clamp(270px,40dvh,390px)}
+}
