@@ -11,6 +11,27 @@ import {showAdmin} from './office.js'
 import {share} from './print.js'
 
 let slide=0
+let slideTimer
+let slidePaused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let hoverHero=false
+function autoplayButton(){
+  const button=$('[data-do="autoplay"]')
+  if(!button)return
+  button.innerHTML=slidePaused?icon('Play',15):'Ⅱ'
+  button.setAttribute('aria-label',slidePaused?t('Play slideshow','تشغيل عرض الصور'):t('Pause slideshow','إيقاف عرض الصور مؤقتاً'))
+  button.setAttribute('aria-pressed',String(slidePaused))
+  $('.counter').setAttribute('aria-live',slidePaused?'polite':'off')
+}
+function scheduleSlide(){
+  clearTimeout(slideTimer)
+  if(!$('.hero'))return
+  slideTimer=setTimeout(()=>{
+    const hero=$('.hero')
+    if(hero && !slidePaused && !hoverHero && !document.hidden && !sheet.open && (!hero.contains(document.activeElement)||document.activeElement?.matches('[data-do=autoplay]')) && hero.getBoundingClientRect().bottom>80)drawSlide(1)
+    scheduleSlide()
+  },5000)
+}
+document.addEventListener('visibilitychange',scheduleSlide)
 const slides=[
   ['helmet','Helmet Zone','هيلمت زون','A red and black helmet-shaped coffee kiosk serving customers','كشك قهوة أحمر وأسود على شكل خوذة يخدم الزبائن'],
   ['plaza','The destination','الوجهة','Helmet kiosks illuminated at night','أكشاك على شكل خوذات مضاءة ليلاً'],
@@ -18,6 +39,8 @@ const slides=[
 ]
 const nav=[['discover','Discover','اكتشف'],['register','Register','التسجيل'],['connect','Connect','تواصل']]
 function visitor(){
+  clearTimeout(slideTimer)
+  hoverHero=false
   const links=id=>offsite(id,state.links[id])?`href="${esc(state.links[id])}" target="_blank" rel="noopener noreferrer"`:`href="#${id}"`
   $('#app').innerHTML=`
     <header><div class="wrap top">${logo()}
@@ -39,7 +62,8 @@ function visitor(){
         </div>
         <div class="hero-foot">
           <div class="place">${icon('MapPin',16)}${t('Abu Dhabi, UAE','أبوظبي، الإمارات')}</div>
-          <div class="carousel" dir="ltr">
+          <div class="carousel" dir="ltr" role="group" aria-label="${t('Slideshow controls','أدوات عرض الصور')}">
+            <button class="circle" data-do="autoplay" aria-label="${t('Pause slideshow','إيقاف عرض الصور مؤقتاً')}">Ⅱ</button>
             <div class="counter" aria-live="polite"><b>0${slide+1}</b><span class="track"><i></i></span>03</div>
             <button class="circle" data-do="prev" aria-label="${t('Previous image','الصورة السابقة')}">${icon('ChevronLeft',18)}</button><button class="circle" data-do="next" aria-label="${t('Next image','الصورة التالية')}">${icon('ChevronRight',18)}</button>
           </div>
@@ -79,7 +103,12 @@ function visitor(){
   const label=nav.find(([id])=>page==='/'+id)
   if(label)document.title=t(label[1],label[2])+' | '+t('Helmet Zone by Malath','هيلمت زون من ملاذ')
   drawSlide()
+  autoplayButton()
   const hero=$('.hero')
+  if(hero){
+    hero.onpointerenter=e=>{if(e.pointerType==='mouse')hoverHero=true}
+    hero.onpointerleave=()=>{hoverHero=false;scheduleSlide()}
+  }
   let start
   if(hero)hero.ontouchstart=e=>{start=e.touches[0].clientX}
   if(hero)hero.ontouchend=e=>{const delta=start-e.changedTouches[0].clientX;if(Math.abs(delta)>64)drawSlide(delta>0?1:-1)}
@@ -92,6 +121,7 @@ function drawSlide(by=0){
   $('.hero').classList.toggle('scenic',slide!==0)
   $('.counter b').textContent='0'+(slide+1)
   $('.track i').style.transform=`translateX(${slide*100}%)`
+  scheduleSlide()
 }
 function updateNav(){
   document.querySelectorAll('nav a').forEach(a=>{
@@ -141,6 +171,7 @@ document.addEventListener('click',async e=>{
   if(!btn)return
   switch(btn.dataset.do){
     case 'close':home();break
+    case 'autoplay':slidePaused=!slidePaused;autoplayButton();scheduleSlide();break
     case 'next':drawSlide(1);break
     case 'prev':drawSlide(-1);break
     case 'menu':btn.setAttribute('aria-expanded',$('header').classList.toggle('expanded'));break

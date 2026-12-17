@@ -143,3 +143,5 @@ h1{font-size:clamp(48px,13.9vw,85px);margin:14px 0}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 .standalone{min-height:calc(100dvh - 185px);padding-top:30px}.page-intro{color:#bbb;max-width:42em;margin:0 0 30px;font-size:18px}.standalone .feature{min-height:300px}.standalone .connect-grid{margin-top:34px}.standalone .channel{min-height:130px}@media(max-width:680px){.standalone .feature{min-height:200px}.page-intro{font-size:16px}}
+
+.carousel [data-do="autoplay"]{width:30px;font-weight:700}@media(max-width:370px){.carousel .track{display:none}}
