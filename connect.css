@@ -30,7 +30,7 @@ nav a:after{inset-inline:0;height:2px;bottom:1px}
 .company{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:8%;flex:1 0 auto;padding-block:45px}
 .folio{display:flex;flex-direction:column;justify-content:end;align-items:start;padding:9%;aspect-ratio:.79;width:min(100%,44dvh,430px);margin-inline:auto;border-radius:4px 15px 15px 4px;background:linear-gradient(0deg,#06193f 2%,#09215899 32%,transparent 75%),url(/city.webp) 65% center/cover;box-shadow:inset 9px 0 10px #00163766,0 3px #b7cbf0,0 7px #193971,0 24px 54px #01081766}
 .folio.profile-cover{padding:0;aspect-ratio:595/842;background:var(--ink);overflow:hidden}
-.profile-cover img{width:100%;height:100%;object-fit:contain;margin:0}
+.folio.profile-cover img{width:100%;height:100%;object-fit:contain;margin:0}
 .folio:hover{transform:translateY(-5px)}
 .folio img{width:21%;margin-bottom:auto}
 .folio small{color:#d0e0ff;font-size:clamp(11px,1vw,15px)}
