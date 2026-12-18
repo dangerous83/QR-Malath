@@ -18,18 +18,25 @@ export function extras(project){
 function landing(){
   const first=entry('master')
   return `<section class="landing">
-    <img class="skyline" fetchpriority="high" alt="" src="/city.webp">
+    <div class="waterfront">
+      <div class="scene">
+        <img width="1536" height="1024" fetchpriority="high" src="/corniche.webp"
+          srcset="/corniche-small.webp 840w, /corniche.webp 1536w" sizes="(max-width: 930px) 120vw, 72vw"
+          alt="${t('Helmet Zone concept with two riders at a helmet-shaped coffee kiosk on the Abu Dhabi waterfront','تصوّر لمشروع هيلمت زون مع درّاجين عند كشك قهوة على شكل خوذة على كورنيش أبوظبي')}">
+        <i class="glint" aria-hidden="true"></i>
+      </div>
+    </div>
     <div class="wrap landing-body">
       <div class="welcome">
         ${caption(corporateName())}
         <h1>${t('Malath <em>Connect</em>','ملاذ <em>كونكت</em>')}</h1>
-        <p>${t('Explore our projects in Abu Dhabi, discover investment opportunities and connect with our team.','اكتشف مشاريعنا في أبوظبي، وتعرّف على فرص الاستثمار، وتواصل مع فريقنا.')}</p>
+        <p>${t('Explore Malath’s projects and investment opportunities in Abu Dhabi, starting with Helmet Zone.','تعرّف على مشاريع ملاذ وفرص الاستثمار في أبوظبي، بدءاً من مشروع «هيلمت زون».')}</p>
         <div class="cta"><a class="btn red" href="/projects">${t('Explore projects','تصفّح المشاريع')} ${icon('ArrowRight',18)}</a>
         <a class="btn outline" data-item="profile" href="/profile">${icon('FileText',18)} ${name('profile')}</a></div>
       </div>
       <div class="landing-foot">${locationLabel()}
         <a class="spotlight" href="/discover" data-item="master">
-          <img src="${esc(cover(first))}" alt="">
+          <span class="spot-art"><img src="${esc(cover(first))}" alt=""></span>
           <span><small>${t('Featured project','المشروع المميّز')}</small><strong>${name('master')}</strong></span>
           <span class="circle">${icon('ArrowRight',19)}</span>
         </a>

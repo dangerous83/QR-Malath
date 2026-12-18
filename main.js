@@ -212,4 +212,10 @@ const ready=api('info')
 try {Object.assign(state,await ready)}
 catch {notify(t('Connection unavailable. Please reload.','تعذر الاتصال، يرجى تحديث الصفحة.'))}
 window.addEventListener('hashchange',()=>route())
-route(true)
+// Preserve the first paint and its animation while the public catalogue loads.
+const featured=$('.landing .spotlight')
+if(featured&&!location.hash){
+  const project=entry('master')
+  featured.querySelector('strong').textContent=t(project.en,project.ar)
+  featured.querySelector('img').src=project.cover.startsWith('/')?project.cover:fileUrl(project.cover)
+}else route(true)
