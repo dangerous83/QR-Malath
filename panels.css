@@ -1,18 +1,18 @@
 html:has(dialog[open]){overflow:hidden}
-dialog{padding:0;border:1px solid #ffffff25;background:#141416;color:white;max-height:91dvh;max-width:min(540px,94vw);width:100%;border-radius:21px;overscroll-behavior:contain;scrollbar-width:thin}
+dialog{padding:0;border:1px solid #ffffff25;background:#0c2142;color:white;max-height:91dvh;max-width:min(540px,94vw);width:100%;border-radius:21px;overscroll-behavior:contain;scrollbar-width:thin}
 dialog[open]{animation:arrive .25s both}
-dialog::backdrop{background:#020202c9;backdrop-filter:blur(7px)}
+dialog::backdrop{background:#05112cc9;backdrop-filter:blur(7px)}
 .dialog-head{padding:20px 25px;border-bottom:1px solid var(--border);gap:15px}
 h2{font-weight:650;font-size:24px;line-height:1.2;letter-spacing:-.03em}
 .content{display:flex;flex-direction:column;gap:17px;padding:26px}
 .content p{font-size:15px;color:#ddd}
 .muted,.content .muted,.leads small,.metric-grid span{color:#b2b2b7;font-size:14px}
 label{font-weight:550;font-size:14px;display:block}
-input:not([type=checkbox],[type=radio]),select,textarea{border:1px solid #424244;border-radius:10px;background:#0f0f11;color:white;padding:11px 13px;width:100%;min-width:0;font-size:16px;font-weight:400;line-height:1.4}
+input:not([type=checkbox],[type=radio]),select,textarea{border:1px solid #31486c;border-radius:10px;background:#06152e;color:white;padding:11px 13px;width:100%;min-width:0;font-size:16px;font-weight:400;line-height:1.4}
 label :is(input,textarea){margin-top:6px}
 textarea{resize:vertical;display:block}
-input:focus,select:focus,textarea:focus{outline:2px solid #ed3746;outline-offset:1px}
-input[type=radio],input[type=checkbox]{accent-color:#e51f30;width:17px;height:17px;flex-shrink:0;margin:2px 0}
+input:focus,select:focus,textarea:focus{outline:2px solid #407aff;outline-offset:1px}
+input[type=radio],input[type=checkbox]{accent-color:#326aff;width:17px;height:17px;flex-shrink:0;margin:2px 0}
 .consent,.choice,.choice label{display:flex;gap:10px;align-items:start}
 .consent{font-size:13px;color:#c2c2c8;font-weight:400}
 .choice{gap:17px;flex-wrap:wrap}
@@ -21,7 +21,7 @@ input[type=radio],input[type=checkbox]{accent-color:#e51f30;width:17px;height:17
 .error,.content .error{color:#ff7983;font-size:14px}
 .error:empty{display:none}
 .wide{width:100%}.success{text-align:center;align-items:center;padding:36px}
-.success>svg,.textlink{color:#ff5864}
+.success>svg,.textlink{color:#8bb4ff}
 .cinema{max-width:min(810px,94vw)}
 .movie{display:block;aspect-ratio:16/9;object-fit:contain;background:#070707;border:0;width:100%;max-height:52dvh}
 img.movie{object-fit:cover}
@@ -37,8 +37,8 @@ img.movie{object-fit:cover}
 #bigqr{width:min(215px,100%)}
 .short-url{color:#c8c8cc;font-size:14px;word-break:break-all}
 .formats{display:flex;justify-content:center;gap:9px}
-.formats button{border-radius:10px;background:#242427;padding:10px 15px}
-.notice,.content .notice{font-size:13px;color:#ffcf96}
+.formats button{border-radius:10px;background:#18345a;padding:10px 15px}
+.notice,.content .notice{font-size:13px;color:#9fbeff}
 #feedback{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);z-index:12;color:#121214;background:#fff;border-radius:12px;box-shadow:0 6px 25px #0006;opacity:0;padding:13px 21px;pointer-events:none;min-width:max-content;transition:opacity .25s,transform .25s}
 #feedback.show{opacity:1;transform:translate(-50%,0)}
 #office{padding:46px 0 80px}

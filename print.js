@@ -1,6 +1,5 @@
-import {state,t,esc,icon,dialog,sheet,name,address,download,notify,$} from './ui.js'
-import {codes,catalog} from './catalog.js'
-const labels={master:'Helmet Zone',video:'Project film',story:'Malath story',investors:'Investors',riders:'Riders and clubs',website:'Malath website',instagram:'Instagram',anthem:'Malath anthem',whatsapp:'WhatsApp'}
+import {state,t,esc,icon,dialog,sheet,name,address,download,notify,$,ids,label} from './ui.js'
+
 const cache=new Map()
 async function matrix(id){
   const url=address(id)
@@ -43,12 +42,13 @@ async function generate(id,format){
   const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.HelveticaBold)
   const page=pdf.addPage([420,595])
   const center=(text,y,size,color=rgb(.07,.07,.07))=>page.drawText(text,{font,size,x:(420-font.widthOfTextAtSize(text,size))/2,y,color})
-  center('MALATH    /    HELMET ZONE',528,12,rgb(.85,.05,.09))
-  center(labels[id],475,23)
+  center('MALATH  CONNECT',528,12,rgb(.12,.32,.94))
+  const title=label(id)[0].replace(/[^ -~]/g,' ').trim()||id
+  center(title,475,Math.min(23,360/font.widthOfTextAtSize(title,1)))
   const u=300/n
   for(const [x,y,w] of runs)page.drawRectangle({x:60+x*u,y:441-(y+1)*u,width:w*u,height:u,color:rgb(0,0,0)})
   center(address(id),104,Math.min(10,350/font.widthOfTextAtSize(address(id),1)))
-  if(!state.origin||state.preview)center('TEST ONLY  /  DOMAIN NOT CONFIRMED',52,10,rgb(.85,.05,.09))
+  if(!state.origin||state.preview)center('TEST ONLY  /  DOMAIN NOT CONFIRMED',52,10,rgb(.12,.32,.94))
   return new Blob([await pdf.save()],{type:'application/pdf'})
 }
 const filename=(id,ext)=>'Malath-'+id+(!state.origin||state.preview?'-TEST':'')+'.'+ext
@@ -57,12 +57,12 @@ export async function zipAll(button){
   button.disabled=true
   try{
     const {zipSync}=await import('fflate')
-    const files={}
+    const files={},codes=ids()
     for(const [i,id] of codes.entries()){
-      button.textContent=`${i+1} / 9`
+      button.textContent=`${i+1} / ${codes.length}`
       for(const ext of ['svg','png','pdf'])files[filename(id,ext)]=new Uint8Array(await (await generate(id,ext)).arrayBuffer())
     }
-    download(new Blob([zipSync(files,{level:2})],{type:'application/zip'}),filename('Helmet-Zone','zip'))
+    download(new Blob([zipSync(files,{level:2})],{type:'application/zip'}),filename('Malath-Connect','zip'))
   }catch{notify(t('Download failed. Try again.','تعذر التنزيل. حاول مجدداً.'))}
   finally{button.disabled=false;button.innerHTML=original}
 }
@@ -72,8 +72,8 @@ export function printNote(){
 export async function share(id){
   const url=address(id)
   dialog(t('Share QR','مشاركة الرمز'),`<div class="content centered">
-    <label class="picker"><select aria-label="${t('QR destination','وجهة الرمز')}">${codes.map(k=>`<option value="${k}" ${k===id?'selected':''}>${name(k)}${k==='master'?t(' • All options',' • كل الخيارات'):''}</option>`).join('')}</select></label>
-    <div class="qr" id="bigqr" role="img" aria-label="${esc(name(id))}"></div>
+    <label class="picker"><select aria-label="${t('QR destination','وجهة الرمز')}">${ids().map(k=>`<option value="${k}" ${k===id?'selected':''}>${name(k)}${k==='master'?t(' • All options',' • كل الخيارات'):''}</option>`).join('')}</select></label>
+    <div class="qr" id="bigqr" role="img" aria-label="${name(id)}"></div>
     <div class="short-url" dir="ltr">${esc(url)}</div>
     <div class="row centered"><button class="control" id="copy">${icon('Copy',16)} ${t('Copy link','نسخ الرابط')}</button>
     ${navigator.share?`<button class="control" id="native">${icon('Share2',16)} ${t('Share','مشاركة')}</button>`:''}</div>
@@ -85,7 +85,7 @@ export async function share(id){
     try{await navigator.clipboard.writeText(url);btn.textContent=t('Copied','تم النسخ')}
     catch{const range=document.createRange();range.selectNodeContents($('.short-url'));getSelection().removeAllRanges();getSelection().addRange(range)}
   }
-  if($('#native'))$('#native').onclick=()=>navigator.share({title:catalog[id][0],url}).catch(()=>{})
+  if($('#native'))$('#native').onclick=()=>navigator.share({title:label(id)[0],url}).catch(()=>{})
   sheet.querySelectorAll('[data-format]').forEach(button=>button.onclick=async()=>{
     button.disabled=true
     try{const f=button.dataset.format;download(await generate(id,f),filename(id,f))}

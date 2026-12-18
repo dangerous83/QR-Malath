@@ -50,3 +50,34 @@ export async function keys(dir) {
   try {return (await readdir(join(root,start))).filter(s=>s.endsWith('.json')).map(s=>s.slice(0,-5))}
   catch(e){if(e.code !== 'ENOENT')throw e;return []}
 }
+
+export {cloud,prefix,root}
+export async function loadSettings(){
+  if(cloud){
+    const item=await get(path('settings/links'),{access:'private',useCache:false})
+    if(!item)return {}
+    if(item.statusCode!==200)throw Error('Read failed')
+    return {data:await new Response(item.stream).json(),etag:item.blob.etag}
+  }
+  return {data:await read('settings/links')}
+}
+let pending=Promise.resolve()
+export function transaction(change){
+  const job=pending.then(async()=>{
+    const {data,etag}=await loadSettings()
+    const next=await change(data)
+    if(!next)return
+    if(data)await save('history/'+Date.now()+'-'+randomUUID(),data)
+    if(cloud){
+      try{
+        await put(path('settings/links'),JSON.stringify(next),{access:'private',contentType:'application/json',addRandomSuffix:false,...(etag?{ifMatch:etag}:{allowOverwrite:false})})
+      }catch(e){
+        if(/precondition|already exists/i.test(e.name+' '+e.message))throw Error('conflict')
+        throw e
+      }
+    }else await save('settings/links',next)
+    return next
+  })
+  pending=job.catch(()=>{})
+  return job
+}

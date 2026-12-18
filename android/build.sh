@@ -38,7 +38,7 @@ if [ ! -f private/malath-release.p12 ] || [ ! -f private/signing-password.txt ];
  echo 'Restore the private signing backup into android/private before signing.' >&2
  exit 1
 fi
-tools/android-15/apksigner sign --ks private/malath-release.p12 --ks-key-alias malath-helmet-zone --ks-pass file:private/signing-password.txt --out output/Malath-Helmet-Zone-1.0.0.apk build/aligned.apk
-tools/android-15/apksigner verify --verbose --print-certs output/Malath-Helmet-Zone-1.0.0.apk > output/signature-verification.txt
-tools/android-15/zipalign -c 4 output/Malath-Helmet-Zone-1.0.0.apk
-printf 'Built and verified output/Malath-Helmet-Zone-1.0.0.apk\n'
+tools/android-15/apksigner sign --ks private/malath-release.p12 --ks-key-alias malath-helmet-zone --ks-pass file:private/signing-password.txt --out output/Malath-Connect-1.1.0.apk build/aligned.apk
+tools/android-15/apksigner verify --verbose --print-certs output/Malath-Connect-1.1.0.apk > output/signature-verification.txt
+tools/android-15/zipalign -c 4 output/Malath-Connect-1.1.0.apk
+printf 'Built and verified output/Malath-Connect-1.1.0.apk\n'

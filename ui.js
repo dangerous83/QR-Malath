@@ -1,14 +1,18 @@
-import {createElement,Globe,ArrowUpRight,ArrowRight,Play,QrCode,ChevronRight,ChevronLeft,LockKeyhole,Users,Headphones,Music2,Share2,Copy,Download,X,Check,LogOut,Link2,ChartColumn,Settings2,Search,RefreshCw,TrendingUp,MapPin,ArrowLeft,Menu,UserRound,Mail,Clapperboard,BookOpen,ExternalLink,Building2,Motorbike,Trash2,Pencil,FileDown,CircleAlert,ChevronDown,LayoutDashboard,Volume2,ShieldCheck} from 'lucide'
+import {createElement,Globe,ArrowUpRight,ArrowRight,Play,QrCode,ChevronRight,ChevronLeft,LockKeyhole,Users,Headphones,Music2,Share2,Copy,Download,X,Check,LogOut,Link2,ChartColumn,Settings2,Search,RefreshCw,TrendingUp,MapPin,ArrowLeft,Menu,UserRound,Mail,Clapperboard,BookOpen,ExternalLink,Building2,Motorbike,Trash2,Pencil,FileDown,CircleAlert,ChevronDown,LayoutDashboard,Volume2,ShieldCheck,Plus,FileText,UploadCloud,Image,FolderOpen,Pause,ScanLine,Layers,BriefcaseBusiness,ArrowDownToLine,KeyRound} from 'lucide'
 import {siInstagram,siWhatsapp} from 'simple-icons'
-import {catalog} from './catalog.js'
-const icons={Globe,ArrowUpRight,ArrowRight,Play,QrCode,ChevronRight,ChevronLeft,LockKeyhole,Users,Headphones,Music2,Share2,Copy,Download,X,Check,LogOut,Link2,ChartColumn,Settings2,Search,RefreshCw,TrendingUp,MapPin,ArrowLeft,Menu,UserRound,Mail,Clapperboard,BookOpen,ExternalLink,Building2,Motorbike,Trash2,Pencil,FileDown,CircleAlert,ChevronDown,LayoutDashboard,Volume2,ShieldCheck}
+import {catalog,corporate,codes,available,helmet} from './catalog.js'
+const icons={Globe,ArrowUpRight,ArrowRight,Play,QrCode,ChevronRight,ChevronLeft,LockKeyhole,Users,Headphones,Music2,Share2,Copy,Download,X,Check,LogOut,Link2,ChartColumn,Settings2,Search,RefreshCw,TrendingUp,MapPin,ArrowLeft,Menu,UserRound,Mail,Clapperboard,BookOpen,ExternalLink,Building2,Motorbike,Trash2,Pencil,FileDown,CircleAlert,ChevronDown,LayoutDashboard,Volume2,ShieldCheck,Plus,FileText,UploadCloud,Image,FolderOpen,Pause,ScanLine,Layers,BriefcaseBusiness,ArrowDownToLine,KeyRound}
 export function icon(key,size=20){
   if(key==='instagram'||key==='whatsapp')return `<svg width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="${(key==='instagram'?siInstagram:siWhatsapp).path}"/></svg>`
   return createElement(icons[key],{width:size,height:size,'stroke-width':1.75,'aria-hidden':'true',class:'ic-'+key}).outerHTML
 }
-export const state={ar:localStorage.getItem('hz-lang')==='ar'||(!localStorage.getItem('hz-lang')&&navigator.language.startsWith('ar')),connected:false,admin:false,links:{},source:location.search.includes('from=qr')?'qr':'direct'}
+export const state={ar:localStorage.getItem('hz-lang')==='ar'||(!localStorage.getItem('hz-lang')&&navigator.language.startsWith('ar')),connected:false,items:[],files:{},projects:[helmet],admin:false,links:{},source:location.search.includes('from=qr')?'qr':'direct'}
 export const t=(en,ar)=>state.ar?ar:en
-export const name=id=>catalog[id][Number(state.ar)]
+export const entry=id=>state.projects.find(i=>i.id===id)||state.items.find(i=>i.id===id)
+export const label=id=>entry(id)?[entry(id).en,entry(id).ar]:catalog[id]||corporate[id]||[id,id]
+export const name=id=>esc(label(id)[Number(state.ar)])
+export const ids=(admin=false)=>['hub','profile',...codes,...state.projects.filter(p=>p.id!=='master'&&(admin||!p.paused)).map(p=>p.id),...state.items.filter(i=>admin||available(state,i)).map(i=>i.id)]
+
 export const esc=v=>String(v??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
 export const $=s=>document.querySelector(s)
 export const sheet=$('#sheet')

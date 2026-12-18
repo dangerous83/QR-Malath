@@ -33,3 +33,24 @@ export function supportedUrl(id, text) {
       !/[\r\n]/.test(text) && !url.pathname.startsWith('/q/') && !url.pathname.startsWith('/api/')
   } catch {return false}
 }
+
+// The original printed paths remain valid across the corporate migration.
+export const corporate = {
+  hub:['Malath Connect','ملاذ كونكت'],
+  profile:['Corporate profile','الملف التعريفي للشركة']
+}
+export const helmet = {
+  id:'master',en:'Helmet Zone',ar:'هيلمت زون',cover:'/helmet.webp',
+  description:'A meeting place for riders and local businesses at helmet-shaped coffee kiosks in Abu Dhabi.',
+  arabic:'وجهة تجمع الدرّاجين وأصحاب المشاريع المحلية حول أكشاك القهوة المصمّمة على شكل خوذة في أبوظبي.'
+}
+export const types = {
+  pdf:'application/pdf', jpg:'image/jpeg',png:'image/png',webp:'image/webp',
+  mp4:'video/mp4', webm:'video/webm', mp3:'audio/mpeg', wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg'
+}
+export const maxFile=250*1024*1024
+export const isImage=file=>/\.(jpg|webp|png)$/.test(file)
+export const fileUrl=file=>'/api/campaign?op=file&key='+file
+export const customPath=item=>item.kind==='link'?item.value:item.kind==='project'?'/projects/'+item.id:'/view/'+item.id
+export const available=(db,item)=>!!item&&!item.paused&&(!item.project||item.project==='hub'||db.projects.some(p=>p.id===item.project&&!p.paused))
+

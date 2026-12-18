@@ -1,16 +1,16 @@
-# Helmet Zone Android app
+# Malath Connect Android app
 
-A signed Android launcher for the live Helmet Zone platform at https://qr-malath.vercel.app/. The website and its server remain the source of the content and data. Internet access is required. No staff password is bundled in the APK.
+A signed Android launcher for the live Malath Connect platform at https://qr-malath.vercel.app/. The website and its server remain the source of the content and data. Internet access is required. No staff password is bundled in the APK.
 
 ## Installed experience
 
 - Android 8.0 or later, with a current Android System WebView.
-- White Malath mark on a black app icon with a red accent.
+- White Malath mark on a dark navy adaptive app icon.
 - Arabic or English app name based on the device language. The website language switch works inside the app.
 - Android back navigation, embedded media and video fullscreen support.
 - QR PNG, SVG and PDF files, ZIP exports and CSV records save through Android's document picker. No broad storage permission is requested.
 - External websites and contact links open in the appropriate external application.
-- Staff use the same live login. Long-press the launcher icon for a staff-access shortcut.
+- Staff use the same live login and can select PDF, audio, video and image attachments using the system picker. Long-press the launcher icon for a staff-access shortcut.
 - Offline connection message and retry control.
 
 The only requested permission is INTERNET. Cleartext traffic, local file access, automatic backup and release WebView debugging are disabled. The native export interface saves only allowed file formats after the user chooses a destination. No native notification or offline synchronization feature is included.

@@ -4,8 +4,10 @@ import '@fontsource/tajawal/arabic-400.css'
 import '@fontsource/tajawal/arabic-700.css'
 import './style.css'
 import './panels.css'
-import {defaults,codes,offsite,media} from './catalog.js'
-import {state,t,icon,esc,$,sheet,dialog,notify,api,name,languages,logo} from './ui.js'
+import './connect.css'
+import {corporatePage,corporateName,brand,path,current,contextId,extras} from './corporate.js'
+import {defaults,codes,offsite,media,available,fileUrl} from './catalog.js'
+import {state,t,icon,esc,$,sheet,dialog,notify,api,name,languages,logo,entry} from './ui.js'
 import {openMedia,openForm} from './visitors.js'
 import {showAdmin} from './office.js'
 import {share} from './print.js'
@@ -36,11 +38,14 @@ const slides=[
   ['plaza','The destination','الوجهة','Two riders chatting over coffee beside a motorcycle at the kiosk','درّاجان يتبادلان الحديث بجوار دراجة نارية أمام كشك القهوة'],
   ['coffee','Inside the kiosk','داخل الكشك','A barista pours milk into a latte for a rider','باريستا يصب الحليب في قهوة أحد الدرّاجين']
 ]
-const nav=[['discover','Discover','اكتشف'],['register','Register','التسجيل'],['connect','Connect','تواصل']]
+const nav=[['','Home','الرئيسية'],['projects','Projects','المشاريع'],['profile','Corporate profile','الملف التعريفي'],['register','Register','التسجيل'],['connect','Contact','تواصل']]
 function visitor(){
   clearTimeout(slideTimer)
   const links=id=>offsite(id,state.links[id])?`href="${esc(state.links[id])}" target="_blank" rel="noopener noreferrer"`:`href="#${id}"`
-  const page=location.pathname.replace(/\/$/,'')||'/discover'
+  const page=path()
+  const corporate=corporatePage()
+  const first=entry('master')
+  slides[0][0]=first.cover.startsWith('/')?first.cover:fileUrl(first.cover)
   const channels=[['anthem','Music2'],['website','Globe'],['instagram','instagram'],['whatsapp','whatsapp']]
   const allOptions=[['video','Clapperboard'],['story','Headphones'],['investors','TrendingUp'],['riders','Motorbike'],...channels]
   const menu=page==='/menu'
@@ -55,16 +60,16 @@ function visitor(){
       <button class="mobile-menu" aria-expanded="false" aria-label="${t('Navigation','القائمة')}" data-do="menu">${icon('Menu',23)}</button></div>
     </div></header>
     <main>
-    ${page==='/discover'?`
+    ${corporate|| (page==='/discover'?`
     <section id="experience" class="hero">
-      <div class="gallery" dir="ltr">${slides.map(([key,,,en,ar],i)=>`<img class="${slide===i?'current':''}" fetchpriority="${i?'low':'high'}" src="/${key}.webp" alt="${t(en,ar)}" aria-hidden="${i!==slide}">`).join('')}</div>
+      <div class="gallery" dir="ltr">${slides.map(([key,,,en,ar],i)=>`<img class="${slide===i?'current':''}" fetchpriority="${i?'low':'high'}" src="${esc(i?'/'+key+'.webp':key)}" alt="${t(en,ar)}" aria-hidden="${i!==slide}">`).join('')}</div>
       <div class="wrap inside">
         <div class="intro">
-          <div class="eyebrow"><i class="stripes"></i>${t('A Malath project','مشروع من ملاذ')}</div>
-          <h1>${t('HELMET <em>ZONE</em>','هيلمت <em>زون</em>')}</h1>
-          <p>${t('Coffee, community and opportunity. Discover Malath’s helmet-shaped coffee kiosks in Abu Dhabi.','قهوة ومجتمع وفرص. اكتشف أكشاك القهوة من ملاذ بتصميم مستوحى من الخوذة في أبوظبي.')}</p>
+          <a class="eyebrow" href="/projects">${icon('ArrowLeft',16)} ${t('All projects','كل المشاريع')}</a>
+          <h1>${first.en==='Helmet Zone'&&first.ar==='هيلمت زون'?t('HELMET <em>ZONE</em>','هيلمت <em>زون</em>'):name('master')}</h1>
+          <p>${esc(t(first.description,first.arabic))}</p>
           <div class="cta"><a class="btn red" ${links('video')} data-item="video">${icon('Play',18)}${t('Watch project film','شاهد فيلم المشروع')}</a>
-          <a class="btn outline" ${links('story')} data-item="story">${icon('Headphones',19)}${t('Malath’s story','قصة ملاذ')}</a></div>
+          <a class="btn outline" ${links('story')} data-item="story">${icon('Headphones',19)}${t('Malath’s story','قصة ملاذ')}</a></div><a class="all-options inline" href="/menu">${icon('Layers',17)} ${t('All project options','جميع خيارات المشروع')} ${icon('ArrowRight',16)}</a>
         </div>
         <div class="hero-foot">
           <div class="place">${icon('MapPin',16)}${t('Abu Dhabi, UAE','أبوظبي، الإمارات')}</div>
@@ -89,14 +94,14 @@ function visitor(){
         <img src="/${image}.webp" alt=""><div class="f-text"><span class="symbol">${icon(glyph,27)}</span>
         <h3>${t(en,ar)}</h3><div>${t(action,actionAr)} ${icon('ArrowRight',18)}</div></div></a>`).join('')}</div>
       `:`
-      <div class="connect-grid">${(menu?allOptions:channels).map(([id,i])=>`<a class="channel" ${links(id)} data-item="${id}">${icon(i,23)}<span>${name(id)}</span>${icon(offsite(id,state.links[id])?'ArrowUpRight':media.includes(id)?'Play':'ArrowRight',17)}</a>`).join('')}</div>
+      <div class="connect-grid">${(menu?allOptions:channels).map(([id,i])=>`<a class="channel" ${links(id)} data-item="${id}">${icon(i,23)}<span>${name(id)}</span>${icon(offsite(id,state.links[id])?'ArrowUpRight':media.includes(id)?'Play':'ArrowRight',17)}</a>`).join('')}${menu?extras('master'):''}</div>
       `}
     </section>
-    </div>`}</main>
-    <footer><div class="wrap foot">${logo()}<span>© ${new Date().getFullYear()} ${t('Malath Investment','ملاذ للاستثمار')}</span>
-    <a href="#admin">${icon('LockKeyhole',15)} ${t('Staff access','دخول الموظفين')}</a></div></footer>`
+    </div>`)}</main>
+    <footer><div class="wrap foot">${logo()}<span>© ${new Date().getFullYear()} ${corporateName()}</span>
+    <a href="/#admin">${icon('LockKeyhole',15)} ${t('Staff access','دخول الموظفين')}</a></div></footer>`
   const label=nav.find(([id])=>page==='/'+id)
-  if(label)document.title=t(label[1],label[2])+' | '+t('Helmet Zone by Malath','هيلمت زون من ملاذ')
+  document.title=(page==='/'?'':(label?t(label[1],label[2]):name(contextId()))+' | ')+brand()
   drawSlide()
   autoplayButton()
   const hero=$('.hero')
@@ -116,8 +121,8 @@ function drawSlide(by=0){
 }
 function updateNav(){
   document.querySelectorAll('nav a').forEach(a=>{
-    const active=a.pathname===location.pathname||location.pathname==='/'&&a.pathname==='/discover'
-    a.classList.toggle('active',active)
+    const active=a.pathname===path()||a.pathname==='/projects'&&(['/discover','/menu'].includes(path())||current())
+    a.classList.toggle('active',!!active)
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
   })
 }
@@ -133,7 +138,7 @@ function home(){
 function language(){
   document.documentElement.dir=state.ar?'rtl':'ltr'
   document.documentElement.lang=state.ar?'ar':'en'
-  document.title=t('Helmet Zone by Malath','هيلمت زون من ملاذ')
+  document.title=brand()
 }
 async function route(reset=false){
   const id=location.hash.slice(1)
@@ -141,13 +146,15 @@ async function route(reset=false){
   language()
   if(id==='admin'||id.startsWith('admin/'))return showAdmin(id.split('/')[1])
   if(reset||!$('header nav'))visitor()
-  if(nav.some(row=>row[0]===id) && location.pathname!=='/'+id)return location.replace('/'+id)
-  if(nav.some(row=>row[0]===id) && $('#'+id)){
+  if(id&&nav.some(row=>row[0]===id) && location.pathname!=='/'+id)return location.replace('/'+id)
+  if(id&&nav.some(row=>row[0]===id) && $('#'+id)){
     $('header').classList.remove('expanded')
     $('.mobile-menu').setAttribute('aria-expanded','false')
     $('#'+id).scrollIntoView()
     return
   }
+  const item=entry(current())
+  if(available(state,item)&&['riders','investors'].includes(item.kind)&&(!id||id===item.kind))return openForm(item.kind,item.id)
   if(!codes.includes(id)||id==='master')return
   if(offsite(id,state.links[id]))return location.replace(state.links[id])
   if(media.includes(id))openMedia(id)
@@ -168,7 +175,7 @@ document.addEventListener('click',async e=>{
     case 'prev':drawSlide(-1);break
     case 'menu':btn.setAttribute('aria-expanded',$('header').classList.toggle('expanded'));break
     case 'language':state.ar=!state.ar;localStorage.setItem('hz-lang',t('en','ar'));route(true);break
-    case 'share':await share('master');break
+    case 'share':await share(contextId());break
   }
 })
 sheet.addEventListener('cancel',e=>{e.preventDefault();home()})
@@ -178,7 +185,7 @@ sheet.addEventListener('click',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)home()
 })
 state.links={...defaults}
-if(!location.hash.startsWith('#admin')){language();visitor()}
+if(!location.hash.startsWith('#admin')&&!current()&&path()!=='/profile'){language();visitor()}
 try {Object.assign(state,await api('info'))}
 catch {notify(t('Connection unavailable. Please reload.','تعذر الاتصال، يرجى تحديث الصفحة.'))}
 window.addEventListener('hashchange',()=>route())

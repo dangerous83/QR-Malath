@@ -1,6 +1,6 @@
 import {state,t,icon,esc,$,dialog,api,name} from './ui.js'
-function player(text,audio,title){
-  const url=new URL(text)
+export function player(text,audio,title,poster=true){
+  const url=new URL(text,location.origin)
   const host=url.hostname.replace(/^www\./,'')
   let embed
   if(['youtube.com','youtu.be','youtube-nocookie.com'].includes(host)){
@@ -16,7 +16,7 @@ function player(text,audio,title){
   }
   const tag=audio||/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)?'audio':'video'
   if(embed)return `<iframe class="movie" title="${title}" allow="autoplay; fullscreen; picture-in-picture" src="${embed}" allowfullscreen></iframe>`
-  return `<${tag} ${tag==='video'?'poster="/plaza.webp"':''} class="${tag==='video'?'movie':'sound'}" controls playsinline preload="metadata" src="${esc(text)}"></${tag}>`
+  return `<${tag} ${poster&&tag==='video'?'poster="/plaza.webp"':''} class="${tag==='video'?'movie':'sound'}" controls playsinline preload="metadata" src="${esc(text)}"></${tag}>`
 }
 export function openMedia(id){
   const link=state.links[id]
@@ -32,11 +32,11 @@ export function openMedia(id){
     `<div class="bar"><span>${label}</span><a class="inline textlink" href="${esc(link)}" rel="noopener noreferrer" target="_blank">${t('Open media','فتح الوسائط')} ${icon('ExternalLink',16)}</a></div>`}
     </div>`,'cinema')
 }
-export function openForm(id) {
+export function openForm(id,code) {
   const riders=id==='riders'
   const field=(key,label,type='text',required=true,extra='')=>`<label>${label}<input type="${type}" name="${key}" ${required?'required':''} ${extra}></label>`
   dialog(name(id),`<form id="join" class="content">
-    <p class="muted">${riders?t('Meet the Helmet Zone community in Abu Dhabi.','تعرّف على مجتمع هيلمت زون في أبوظبي.'):t('Share your details with the Malath investment team.','شارك بياناتك مع فريق ملاذ للاستثمار.')}</p>
+    <p class="muted">${riders&&!code?t('Meet the Helmet Zone community in Abu Dhabi.','تعرّف على مجتمع هيلمت زون في أبوظبي.'):t('Share your details with the Malath investment team.','شارك بياناتك مع فريق ملاذ للاستثمار.')}</p>
     ${riders?`<div class="choice"><label><input type="radio" name="role" value="rider" checked>${t('Individual rider','درّاج مستقل')}</label><label><input type="radio" name="role" value="club">${t('Motorcycle club','نادي دراجات نارية')}</label></div>`:'<input type="hidden" name="role" value="investor">'}
     ${field('name',t('Full name','الاسم الكامل'),'text',true,'minlength="2" maxlength="100" autocomplete="name" dir="auto"')}
     <div class="two">${field('email',t('Email','البريد الإلكتروني'),'email',true,'autocomplete="email" maxlength="180" dir="ltr"')}
@@ -63,9 +63,9 @@ export function openForm(id) {
     const data=Object.fromEntries(new FormData(form))
     data.phone=data.phone.replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)%16))
     try{
-      const {id:ref}=await api('register',{...data,type:id,source:state.source,consent:form.elements.consent.checked,locale:t('en','ar')})
+      const {id:ref}=await api('register',{...data,code,type:id,source:state.source,consent:form.elements.consent.checked,locale:t('en','ar')})
       if(!form.isConnected)return
-      dialog(t('Registration received','تم استلام التسجيل'),`<div class="content success">${icon('Check',36)}<h3>${t('Thank you,','شكراً لك،')} ${esc(data.name.trim())}</h3><p>${t('Your details have been saved for Malath’s team.','تم حفظ بياناتك لدى فريق ملاذ.')}</p><p class="muted">${t('Reference','المرجع')} <bdi>${ref.slice(0,8).toUpperCase()}</bdi></p><button class="btn outline" data-do="close">${t('Back to Helmet Zone','العودة إلى هيلمت زون')}</button></div>`)
+      dialog(t('Registration received','تم استلام التسجيل'),`<div class="content success">${icon('Check',36)}<h3>${t('Thank you,','شكراً لك،')} ${esc(data.name.trim())}</h3><p>${t('Your details have been saved for Malath’s team.','تم حفظ بياناتك لدى فريق ملاذ.')}</p><p class="muted">${t('Reference','المرجع')} <bdi>${ref.slice(0,8).toUpperCase()}</bdi></p><button class="btn outline" data-do="close">${t('Close','إغلاق')}</button></div>`)
     }catch(err){
       msg.textContent=err.message==='fields'?t('Check your name, email and phone number (7–15 digits).','تحقق من الاسم والبريد الإلكتروني ورقم الهاتف (من ٧ إلى ١٥ رقماً).'):err.message==='limit'?t('Please wait a minute before trying again.','يرجى الانتظار دقيقة قبل المحاولة مجدداً.'):t('Unable to confirm registration. Please check your connection and try again.','تعذر تأكيد التسجيل. تحقق من الاتصال ثم حاول مجدداً.')
     }finally{btn.disabled=false}

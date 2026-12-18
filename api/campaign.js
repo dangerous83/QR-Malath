@@ -1,11 +1,12 @@
 import { randomUUID, createHash, createHmac, timingSafeEqual, scryptSync } from 'node:crypto'
-import { codes, defaults, supportedUrl, builtIn, offsite } from '../catalog.js'
+import { codes, builtIn, offsite, customPath, available } from '../catalog.js'
 import { read, save, keys, remove, connected } from '../store.js'
 
+import { config, published, initial, startUpload, localUpload, serveFile, update } from '../content.js'
 const secret = process.env.ADMIN_KEY || ''
 const hasKey = secret.length >= 24
-const passwordHash = process.env.ADMIN_PASSWORD_HASH || ''
-function verifyPassword(value) {
+const fallbackHash = process.env.ADMIN_PASSWORD_HASH || ''
+function verifyPassword(value,passwordHash) {
   if (!passwordHash) return equal(value, secret)
   const [kind, salt, hash] = passwordHash.split(':')
   if (kind !== 'scrypt' || !/^[a-f0-9]{32}$/.test(salt) || !/^[a-f0-9]{128}$/.test(hash)) return false
@@ -25,10 +26,10 @@ function equal(a,b) {
   const digest = s=>createHash('sha256').update(s).digest()
   return timingSafeEqual(digest(a),digest(b))
 }
-const sign = x => createHmac('sha256',secret).update('login:'+passwordHash+':'+x).digest('hex')
-function signedIn(req) {
+const sign = (x,passwordHash) => createHmac('sha256',secret).update('login:'+passwordHash+':'+x).digest('hex')
+function signedIn(req,passwordHash) {
   const value = req.headers.cookie?.match(/(?:^|;\s*)hz_admin=(\d+)\.([a-f0-9]{64})(?:;|$)/)
-  return !!(hasKey && value && Number(value[1])>Date.now() && equal(sign(value[1]),value[2]))
+  return !!(hasKey && value && Number(value[1])>Date.now() && equal(sign(value[1],passwordHash),value[2]))
 }
 const clean = v => typeof v==='string' ? v.trim().replace(/[\u0000-\u001f]/g,' ') : ''
 function registration(body) {
@@ -51,7 +52,7 @@ async function jsonBody(req) {
 }
 // Only identifiers and timestamps are stored for analytics. Leads are separate.
 const event = (type,id) => save('events/'+[Date.now(),type,id,randomUUID()].join('_'),{})
-async function config() { return {...defaults,...(await read('settings/links'))} }
+const allIds=db=>[...codes,'hub','profile',...db.items.map(i=>i.id),...db.projects.map(p=>p.id)]
 export default async function campaign(req,res) {
   res.setHeader('Cache-Control','private, no-store, max-age=0')
   res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -65,24 +66,39 @@ export default async function campaign(req,res) {
   try {
     const url = new URL(req.url,'https://local.invalid')
     const q = url.searchParams
-    const scan = url.pathname.match(/^\/q\/([a-z]+)$/)?.[1] || req.query?.scan || q.get('scan')
+    const scan = url.pathname.match(/^\/q\/([a-z0-9-]+)$/)?.[1] || req.query?.scan || q.get('scan')
     const op = q.get('op')
-    const admin = signedIn(req)
+    const passwordHash=connected&&(op==='login'||req.headers.cookie?.includes('hz_admin='))?(await read('settings/security'))?.hash||fallbackHash:fallbackHash
+    const admin = signedIn(req,passwordHash)
+    const getDb=async()=>connected?await config():initial()
+    if(op==='file'&&['GET','HEAD'].includes(req.method))return await serveFile(req,res,q,published(await getDb()))
+    if(op==='upload'&&req.method==='POST'){
+      if(!admin||req.headers['x-helmet-zone']!=='1'||req.headers['sec-fetch-site']==='cross-site')return error(403,'login')
+      await localUpload(req,q.get('key'))
+      return send(201,{ok:true})
+    }
     if (scan) {
-      if(!['HEAD','GET'].includes(req.method) || !codes.includes(scan)) return error(404,'code')
-      const links=connected ? await config() : defaults
+      if(!['HEAD','GET'].includes(req.method)) return error(404,'code')
+      const db=published(await getDb())
+      if(!allIds(db).includes(scan))return error(404,'code')
+      const {links}=db
+      const item=[...db.projects,...db.items].find(i=>i.id===scan&&i.id!=='master')
       if (connected && req.method==='GET' && !/bot|crawler|spider|preview|facebookexternalhit/i.test(req.headers['user-agent']||'') && !/prefetch/i.test(req.headers.purpose || req.headers['sec-purpose'] || '')) {
         await event('scan',scan).catch(()=>console.warn('Analytics write failed'))
       }
       res.statusCode=302
-      const custom = offsite(scan,links[scan])
-      const target = new URL(custom ? links[scan] : builtIn(scan),url)
+      const custom = item?item.kind==='link':offsite(scan,links[scan])
+      const target = new URL(item?customPath(item):scan==='profile'?'/profile':scan==='hub'?'/':custom ? links[scan] : builtIn(scan),url)
       if(!custom)target.searchParams.set('from','qr')
       res.setHeader('Location',custom ? target.href : target.pathname+target.search+target.hash)
       return res.end()
     }
     if (req.method==='GET') {
-      if(op==='info') return send(200,{links:connected ? await config() : defaults,connected,admin,origin,preview:process.env.VERCEL_ENV==='preview',hasKey})
+      if(op==='info'){
+        const db=await getDb()
+        const official=req.headers.host==='connect.malathinvestment.com'&&process.env.VERCEL_ENV==='production'
+        return send(200,{...(admin?db:published(db)),connected,admin,origin:origin||(official?'https://connect.malathinvestment.com':''),preview:process.env.VERCEL_ENV==='preview',hasKey})
+      }
       if(!admin)return error(401,'login')
       if(op==='stats'){
         const summary={}
@@ -109,14 +125,14 @@ export default async function campaign(req,res) {
     try {body=await jsonBody(req)}catch{return error(400,'body')}
     if(!body || typeof body!=='object')return error(400,'body')
     if(op==='login' || op==='logout'){
-      if(op==='login' && (limit(req,'login',10) || !hasKey || !verifyPassword(clean(body.key))))return error(401,'login')
+      if(op==='login' && (limit(req,'login',10) || !hasKey || !verifyPassword(clean(body.key),passwordHash)))return error(401,'login')
       const expires=String(Date.now()+8*3600000)
-      const cookie=op==='logout'?'':expires+'.'+sign(expires)
+      const cookie=op==='logout'?'':expires+'.'+sign(expires,passwordHash)
       res.setHeader('Set-Cookie','hz_admin='+cookie+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(cookie?28800:0)+(process.env.VERCEL || origin.startsWith('https:') || req.headers['x-forwarded-proto']==='https'?'; Secure':''))
       return send(200,{ok:true})
     }
     if(!connected)return error(503,'offline')
-    if(op==='click' && codes.includes(body.id) && !limit(req,'click',90)){
+    if(op==='click' && !limit(req,'click',90) && allIds(published(await getDb())).includes(body.id)){
       await event('menu',body.id)
       return send(200,{ok:true})
     }
@@ -124,27 +140,35 @@ export default async function campaign(req,res) {
       if(limit(req,'submit',12))return error(429,'limit')
       const row=registration(body)
       if(!row)return error(422,'fields')
+      if(body.code){
+        const db=await getDb()
+        const item=db.items.find(i=>i.id===body.code&&i.kind===row.type)
+        if(!available(db,item))return error(422,'fields')
+        row.code=item.id
+        row.project=item.project
+      }else row.project='master'
       await save('leads/'+Date.parse(row.created)+'_'+row.id,row)
-      await event('signup',row.type).catch(()=>console.warn('Registration metric failed'))
+      await event('signup',row.code||row.type).catch(()=>console.warn('Registration metric failed'))
       return send(201,{id:row.id})
     }
     if(!admin)return error(401,'login')
-    if(op==='edit'){
-      const {id}=body
-      const value=clean(body.value)
-      if(!codes.includes(id)||typeof body.value!=='string'||!supportedUrl(id,value))return error(422,'url')
-      const links=await config()
-      if (links[id]!==body.previous)return error(409,'conflict')
-      links[id]=value
-      await save('settings/links',links)
-      return send(200,{links})
+    if(op==='password'){
+      const key=clean(body.next)
+      if(!verifyPassword(clean(body.current),passwordHash)||key.length<14||key.length>128)return error(422,'fields')
+      const salt=randomUUID().replaceAll('-','')
+      await save('settings/security',{hash:'scrypt:'+salt+':'+scryptSync(key,salt,64).toString('hex')})
+      res.setHeader('Set-Cookie','hz_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
+      return send(200,{ok:true})
     }
+    if(op==='start')return send(200,await startUpload(body))
+    if(['project','item','profile','edit'].includes(op))return send(200,await update(op,body))
     if(op==='remove' && /^\d{13}_[\da-f-]{36}$/.test(body.key)){
       await remove('leads/'+body.key)
       return send(200,{ok:true})
     }
     return error(404,'route')
   } catch(e) {
+    if(!res.headersSent&&['fields','url','conflict'].includes(e.message))return error(e.message==='conflict'?409:422,e.message)
     console.error('Campaign request failed',e.name,e.code || e.status || '')
     if(!res.headersSent)return error(503,'offline')
     res.end()

@@ -34,6 +34,8 @@ import java.util.Locale;
 import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
+    private android.webkit.ValueCallback<Uri[]> chooseCallback;
+    private static final int PICK_MEDIA=173;
     private static final String HOME = "https://qr-malath.vercel.app/";
     private static final String HOST = "qr-malath.vercel.app";
     private static final int SAVE_FILE = 100;
@@ -56,10 +58,10 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(8,8,8));
-        getWindow().setNavigationBarColor(Color.rgb(8,8,8));
+        getWindow().setStatusBarColor(Color.rgb(6,21,46));
+        getWindow().setNavigationBarColor(Color.rgb(6,21,46));
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(8,8,8));
+        root.setBackgroundColor(Color.rgb(6,21,46));
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener((v,insets) -> {
@@ -69,7 +71,7 @@ public final class MainActivity extends Activity {
             });
         } else root.setFitsSystemWindows(true);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(8,8,8));
+        web.setBackgroundColor(Color.rgb(6,21,46));
         root.addView(web,new FrameLayout.LayoutParams(-1,-1));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -87,7 +89,7 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new ExportBridge(),"MalathAndroid");
         progress = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
-        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(243,36,54)));
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(33,89,239)));
         root.addView(progress,new FrameLayout.LayoutParams(-1,dp(3),Gravity.TOP));
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -108,6 +110,16 @@ public final class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if(!own(v.getUrl())||!v.getUrl().contains("#admin"))return false;
+                if(chooseCallback!=null)chooseCallback.onReceiveValue(null);
+                chooseCallback=cb;
+                Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/pdf","image/png","image/jpeg","image/webp","video/mp4","video/webm","audio/*"});
+                try{startActivityForResult(pick,PICK_MEDIA);}
+                catch(Exception e){chooseCallback=null;cb.onReceiveValue(null);}
+                return true;
+            }
             @Override public void onProgressChanged(WebView v,int value) { progress.setProgress(value); }
             @Override public boolean onCreateWindow(WebView v,boolean dialog,boolean gesture,Message result) {
                 if (!gesture) return false;
@@ -115,7 +127,7 @@ public final class MainActivity extends Activity {
                 popup.setWebViewClient(new WebViewClient() {
                     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                         String url=req.getUrl().toString();
-                        if (own(url)) web.loadUrl(url); else external(url);
+                        if (own(url) && !url.contains("op=file") && !url.endsWith(".pdf")) web.loadUrl(url); else external(url);
                         popup.destroy();
                         return true;
                     }
@@ -165,12 +177,12 @@ public final class MainActivity extends Activity {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER);
         panel.setPadding(dp(30),dp(30),dp(30),dp(30));
-        panel.setBackgroundColor(Color.rgb(8,8,8));
+        panel.setBackgroundColor(Color.rgb(6,21,46));
         TextView title=new TextView(this);title.setTextColor(Color.WHITE);title.setTextSize(28);title.setGravity(Gravity.CENTER);
-        title.setText(text("Helmet Zone","هيلمت زون"));panel.addView(title);
+        title.setText(text("Malath Connect","ملاذ كونكت"));panel.addView(title);
         TextView detail=new TextView(this);detail.setTextColor(Color.LTGRAY);detail.setTextSize(17);detail.setGravity(Gravity.CENTER);detail.setPadding(0,dp(20),0,dp(24));
         detail.setText(text("Connect to the internet to open Malath’s live platform.","اتصل بالإنترنت لفتح منصّة ملاذ."));panel.addView(detail);
-        Button retry=new Button(this);retry.setText(text("Try again","حاول مجدداً"));retry.setTextColor(Color.WHITE);retry.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(243,36,54)));
+        Button retry=new Button(this);retry.setText(text("Try again","حاول مجدداً"));retry.setTextColor(Color.WHITE);retry.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(33,89,239)));
         retry.setOnClickListener(v->{hideError();web.loadUrl(HOME);});panel.addView(retry);
         errorPanel=panel;root.addView(panel,new FrameLayout.LayoutParams(-1,-1));
     }
@@ -206,6 +218,14 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
+        if(request==PICK_MEDIA){
+            if(chooseCallback!=null){
+                Uri picked=result==RESULT_OK&&data!=null?data.getData():null;
+                chooseCallback.onReceiveValue(picked!=null&&"content".equals(picked.getScheme())?new Uri[]{picked}:null);
+                chooseCallback=null;
+            }
+            return;
+        }
         if(request!=SAVE_FILE)return;
         final byte[] bytes=pendingFile;pendingFile=null;
         if(result!=RESULT_OK || data==null || data.getData()==null || bytes==null)return;
