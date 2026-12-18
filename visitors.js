@@ -16,7 +16,7 @@ export function player(text,audio,title,poster=true){
   }
   const tag=audio||/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)?'audio':'video'
   if(embed)return `<iframe class="movie" title="${title}" allow="autoplay; fullscreen; picture-in-picture" src="${embed}" allowfullscreen></iframe>`
-  return `<${tag} ${poster&&tag==='video'?'poster="/plaza.webp"':''} class="${tag==='video'?'movie':'sound'}" controls playsinline preload="metadata" src="${esc(text)}"></${tag}>`
+  return `<${tag} ${poster&&tag==='video'?'poster="/helmet.webp"':''} class="${tag==='video'?'movie':'sound'}" controls playsinline preload="metadata" src="${esc(text)}"></${tag}>`
 }
 export function openMedia(id){
   const link=state.links[id]
