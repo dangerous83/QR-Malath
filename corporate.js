@@ -20,9 +20,9 @@ function landing(){
   return `<section class="landing">
     <div class="waterfront">
       <div class="scene">
-        <img width="1536" height="1024" fetchpriority="high" src="/corniche.webp"
-          srcset="/corniche-small.webp 840w, /corniche.webp 1536w" sizes="(max-width: 930px) 120vw, 72vw"
-          alt="${t('Helmet Zone concept with two riders at a helmet-shaped coffee kiosk on the Abu Dhabi waterfront','تصوّر لمشروع هيلمت زون مع درّاجين عند كشك قهوة على شكل خوذة على كورنيش أبوظبي')}">
+        <img width="1536" height="1024" fetchpriority="high" src="/corniche.webp?v=etihad"
+          srcset="/corniche-small.webp?v=etihad 840w, /corniche.webp?v=etihad 1536w" sizes="(max-width: 930px) 120vw, 72vw"
+          alt="${t('Helmet Zone concept with two riders at a helmet-shaped coffee kiosk on the Abu Dhabi waterfront, with Etihad Towers in the distance','تصوّر لمشروع هيلمت زون مع درّاجين عند كشك قهوة على شكل خوذة على كورنيش أبوظبي وأبراج الاتحاد في الأفق')}">
         <i class="glint" aria-hidden="true"></i>
       </div>
     </div>

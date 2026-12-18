@@ -191,7 +191,7 @@ label select{margin-top:6px}
 [dir=rtl] .landing{--fade:270deg;--nudge:-4px}
 .waterfront{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;container-type:size}
 .scene{
- position:absolute;width:72%;aspect-ratio:3/2;inset-inline-end:-2%;top:47%;translate:0 -50%;
+ position:absolute;width:min(72%,calc(50% + 335px));aspect-ratio:3/2;inset-inline-end:-2%;top:47%;translate:0 -50%;
  mask-image:linear-gradient(var(--fade),transparent,black 27%);
  transition:scale 1.1s cubic-bezier(.2,.7,.2,1);animation:coast-in 3.6s cubic-bezier(.2,.72,.16,1) both
 }
@@ -202,7 +202,7 @@ label select{margin-top:6px}
  linear-gradient(0deg,var(--ink),transparent 26%)
 }
 .glint{
- position:absolute;left:36.9%;top:25.2%;width:13%;aspect-ratio:1;translate:-50% -50%;
+ position:absolute;left:35.4%;top:24.9%;width:13%;aspect-ratio:1;translate:-50% -50%;
  background:radial-gradient(circle,#fff 0%,#aedfff99 3%,#2869ff3b 19%,transparent 66%);
  opacity:0;animation:catchlight 2.8s .45s ease both
 }
@@ -211,8 +211,8 @@ label select{margin-top:6px}
 @keyframes coast-in{from{transform:scale(1.095);opacity:.35}to{transform:none;opacity:1}}
 @keyframes catchlight{0%,100%{opacity:0;scale:.4}27%{opacity:.94;scale:1}55%{opacity:.24;scale:.7}}
 @container (aspect-ratio > 2.24){
- .scene{width:min(70%,180cqh);top:50%;height:100%;aspect-ratio:auto}
- .scene img{object-fit:cover;object-position:center 32%}
+ .scene{width:min(69%,159cqh);top:50%;height:100%;aspect-ratio:auto}
+ .scene img{object-fit:cover;object-position:center 53%}
  .glint{display:none}
 }
 @container (aspect-ratio <= 2.24){
@@ -300,7 +300,6 @@ label select{margin-top:6px}
  .landing:has(.spotlight:hover) .scene,.spotlight:hover img,.landing .btn:hover,.spotlight:hover,.share:hover{transform:none;scale:1}
  .welcome .btn:after{display:none}
 }
-@media(min-width:1900px){.landing-body{width:87%;max-width:1760px}}
 @media(max-height:510px) and (min-width:610px) and (orientation:landscape){
  #app:has(.landing) .top{height:54px}
  #app:has(.landing) .foot{min-height:38px}
