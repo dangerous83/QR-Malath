@@ -326,3 +326,11 @@ label select{margin-top:6px}
  .spotlight strong{font-size:15px;display:inline;margin-inline-start:8px}
  .spotlight .circle{width:28px;height:28px;margin:0}
 }
+
+/* Draw attention to the anthem with a blue light tracing its border. */
+.channel[data-item=anthem]{position:relative;isolation:isolate;border-color:#659bff88;box-shadow:0 0 22px #2466ff25}
+.channel[data-item=anthem]::before{content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--saber-angle),transparent 0% 48%,#2159ef 59%,#91caff 66%,white 69%,#438dff 73%,transparent 84%);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:saber-orbit 3s linear infinite}
+.channel[data-item=anthem]>svg:first-child{filter:drop-shadow(0 0 5px #5c9aff)}
+.channel[data-item=anthem]>svg:last-child{color:#c1dcff}
+.channel[data-item=anthem]:hover{background:#153569;box-shadow:0 0 30px #2466ff55}
+@media(prefers-reduced-motion:reduce){.channel[data-item=anthem]::before{animation:none;background:#639cff}}

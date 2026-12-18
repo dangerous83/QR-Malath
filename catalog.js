@@ -19,7 +19,7 @@ export const defaults = Object.freeze({
   website: 'https://malathinvestment.com/',
   instagram: 'https://www.instagram.com/malath1_uae/',
   whatsapp: 'https://wa.me/971506414156',
-  anthem: ''
+  anthem: '/Malath-Anthem.mp3'
 })
 export function offsite(id, value) {
   return !!value && !media.includes(id)
