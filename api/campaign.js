@@ -1,3 +1,4 @@
+import {registerLead,mailReady,retryMail,recipient} from '../notifications.js'
 import { randomUUID, createHash, createHmac, timingSafeEqual, scryptSync } from 'node:crypto'
 import { codes, builtIn, offsite, customPath, available } from '../catalog.js'
 import { read, save, keys, remove, connected } from '../store.js'
@@ -114,7 +115,7 @@ export default async function campaign(req,res) {
         const names=(await keys('leads')).sort().reverse()
         const offset=Math.max(0,Number(q.get('offset'))||0)
         const rows=await Promise.all(names.slice(offset,offset+40).map(key=>read('leads/'+key)))
-        return send(200,{rows:rows.filter(Boolean),total:names.length})
+        return send(200,{rows:rows.filter(Boolean),total:names.length,mail:{recipient,ready:mailReady()}})
       }
       return error(404,'route')
     }
@@ -146,8 +147,11 @@ export default async function campaign(req,res) {
         if(!available(db,item))return error(422,'fields')
         row.code=item.id
         row.project=item.project
+        const project=db.projects.find(p=>p.id===item.project)
+        row.projectName=project?project.ar+' / '+project.en:'Malath Connect'
       }else row.project='master'
-      await save('leads/'+Date.parse(row.created)+'_'+row.id,row)
+      if(!row.projectName)row.projectName='هيلمت زون / Helmet Zone'
+      await registerLead(row)
       await event('signup',row.code||row.type).catch(()=>console.warn('Registration metric failed'))
       return send(201,{id:row.id})
     }
@@ -162,6 +166,11 @@ export default async function campaign(req,res) {
     }
     if(op==='start')return send(200,await startUpload(body))
     if(['project','item','profile','edit'].includes(op))return send(200,await update(op,body))
+    if(op==='retry-mail' && /^\d{13}_[\da-f-]{36}$/.test(body.key)){
+      if(limit(req,'mail-retry',20))return error(429,'limit')
+      const status=await retryMail(body.key)
+      return send(200,{status})
+    }
     if(op==='remove' && /^\d{13}_[\da-f-]{36}$/.test(body.key)){
       await remove('leads/'+body.key)
       return send(200,{ok:true})

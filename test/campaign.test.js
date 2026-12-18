@@ -7,7 +7,7 @@ import {join} from 'node:path'
 import {randomBytes} from 'node:crypto'
 import {defaults} from '../catalog.js'
 
-for(const k of ['BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL','PUBLIC_ORIGIN'])delete process.env[k]
+for(const k of ['BLOB_READ_WRITE_TOKEN','BLOB_STORE_ID','VERCEL','VERCEL_ENV','PUBLIC_ORIGIN','MAIL_FROM','RESEND_API_KEY','SMTP_HOST','SMTP_PORT','SMTP_USER','SMTP_PASS'])delete process.env[k]
 process.env.DATA_DIR=await mkdtemp(join(tmpdir(),'hz-test-'))
 process.env.ADMIN_KEY=randomBytes(32).toString('hex')
 const handler=(await import('../api/campaign.js')).default
@@ -122,4 +122,3 @@ test('Password rotation invalidates the prior shared session',async()=>{
   assert.equal((await action('stats',null,cookie)).status,401)
   assert.equal((await action('login',{key:next})).status,200)
 })
-

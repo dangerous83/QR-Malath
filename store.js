@@ -81,3 +81,32 @@ export function transaction(change){
   pending=job.catch(()=>{})
   return job
 }
+
+// Claim or complete a notification against the current version of a saved lead.
+export async function updateLead(id,change){
+  const key='leads/'+id
+  if(cloud){
+    const blob=await get(path(key),{access:'private',useCache:false})
+    if(!blob)return null
+    if(blob.statusCode!==200||!blob.blob.etag)throw Error('Lead read failed')
+    const next=change(await new Response(blob.stream).json())
+    if(!next)return null
+    try{
+      await put(path(key),JSON.stringify(next),{access:'private',contentType:'application/json',
+        ifMatch:blob.blob.etag,addRandomSuffix:false})
+    }catch(e){
+      if(/precondition|already exists/i.test(e.name+' '+e.message))return null
+      throw e
+    }
+    return next
+  }
+  const job=pending.then(async()=>{
+    const current=await read(key)
+    if(!current)return null
+    const next=change(current)
+    if(next)await save(key,next)
+    return next
+  })
+  pending=job.catch(()=>{})
+  return job
+}

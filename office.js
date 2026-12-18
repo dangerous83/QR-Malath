@@ -75,21 +75,47 @@ function csv(rows){
 }
 async function leads(root){
   const rows=[]
-  let total=0
+  let total=0,mail
   do{
     const page=await api('leads&offset='+rows.length)
-    total=page.total;rows.push(...page.rows)
+    mail=page.mail;total=page.total;rows.push(...page.rows)
     if(!page.rows.length || !root.isConnected)break
   }while(rows.length<total)
   if(!root.isConnected)return
   root.innerHTML=`<div class="bar"><h2>${labels()[4]} (${rows.length})</h2><button class="control" id="csv">${icon('Download',16)} CSV</button></div><div class="two filters"><input type="search" aria-label="${t('Search','بحث')}" placeholder="${t('Search by name, email or phone','ابحث بالاسم أو البريد أو الهاتف')}"><select aria-label="${t('Registration type','نوع التسجيل')}"><option value="">${t('All registrations','كل التسجيلات')}</option><option value="investors">${name('investors')}</option><option value="riders">${name('riders')}</option></select></div><div class="leads"></div>`
+  const delivery=x=>x.mail?.status==='sending'&&Date.now()-x.mail.started>=120000?'unknown':x.mail?.status
+  const labelsByStatus={
+    accepted:t('Accepted by mail provider','قبِل مزوّد البريد الرسالة'),
+    pending:t('Email pending','بانتظار الإرسال'),
+    sending:t('Sending email…','جارٍ إرسال البريد…'),
+    unknown:t('Check inbox before retrying','تحقّق من صندوق الوارد قبل إعادة المحاولة'),
+    failed:t('Email unconfirmed','لم يتأكد إرسال البريد')
+  }
+  if(mail){
+    const message=mail.ready?t('Registration emails go to','تُرسل التسجيلات إلى'):t('Email setup pending. Registrations are saved here until the sender is connected.','بانتظار ربط خدمة البريد. تُحفظ التسجيلات هنا إلى حين تفعيل الإرسال.')
+    root.querySelector('.filters').insertAdjacentHTML('beforebegin',`<p class="notice">${message} <bdi>${esc(mail.recipient)}</bdi></p>`)
+  }
+  function mailStatus(x){
+    const status=delivery(x)
+    if(!status)return ''
+    return `<p>${labelsByStatus[status]||''}</p>${mail?.ready&&['pending','failed','unknown'].includes(status)?
+      `<button class="control" data-send="${Date.parse(x.created)}_${x.id}">${icon('Mail',16)} ${t('Send to Malath','إرسال إلى ملاذ')}</button>`:''}`
+  }
   function render(){
     const q=$('.filters input').value.trim().toLowerCase(),filter=$('.filters select').value
     const matches=rows.filter(x=>(!filter||x.type===filter)&&[x.name,x.email,x.phone,x.organization,x.id,name(x.project||'master')].join(' ').toLowerCase().includes(q))
     $('#csv').onclick=()=>csv(matches)
     $('.leads').innerHTML=matches.length?matches.map(x=>`<details><summary><span>${esc(x.name)}</span><small>${name(x.project||'master')} · ${name(x.type)} · ${x.created.slice(0,10)}</small>${icon('ChevronDown',18)}</summary>
       <div class="content"><p>${esc(x.organization)} · ${esc(x.role)} · ${esc(x.id.slice(0,8).toUpperCase())}</p><p><bdi>${esc(x.email)}</bdi> · <bdi>${esc(x.phone)}</bdi></p><p>${esc(x.message)}</p>
-      <button class="control" data-remove="${Date.parse(x.created)}_${x.id}">${icon('Trash2',16)}${t('Delete record','حذف السجل')}</button></div></details>`).join(''):`<p class="muted">${t('No registrations to display.','لا توجد تسجيلات لعرضها.')}</p>`
+      ${mailStatus(x)}<button class="control" data-remove="${Date.parse(x.created)}_${x.id}">${icon('Trash2',16)}${t('Delete record','حذف السجل')}</button></div></details>`).join(''):`<p class="muted">${t('No registrations to display.','لا توجد تسجيلات لعرضها.')}</p>`
+    root.querySelectorAll('[data-send]').forEach(btn=>btn.onclick=async()=>{
+      btn.disabled=true
+      try{
+        const reply=await api('retry-mail',{key:btn.dataset.send})
+        notify(reply.status==='accepted'?labelsByStatus.accepted:labelsByStatus.failed)
+        await showAdmin('registrations')
+      }catch{notify(labelsByStatus.unknown);btn.disabled=false}
+    })
     root.querySelectorAll('[data-remove]').forEach(btn=>btn.onclick=async()=>{
       if(!confirm(t('Permanently delete this registration?','هل تريد حذف هذا التسجيل نهائياً؟')))return
       try{await api('remove',{key:btn.dataset.remove});showAdmin('registrations')}
