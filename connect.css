@@ -145,3 +145,52 @@ label select{margin-top:6px}
 .welcome .cta{margin-top:12px}
 .landing:before{background:linear-gradient(0deg,#06152e 0% 53%,#06152ec7 68%,transparent 90%)}
 }
+
+/* Shared corporate typography and navigation. */
+.hero .intro h1,[dir=rtl] .hero .intro h1{
+ font-family:var(--body);font-weight:640;font-style:normal;transform:none;
+ font-size:clamp(70px,min(7.7vw,11.5vh),124px);letter-spacing:-.067em;line-height:1.02;
+ margin:24px 0;max-width:100%;width:auto;
+}
+.hero .intro h1 em{display:block;background:linear-gradient(102deg,#90c0ff,#427bff 65%);background-clip:text;-webkit-text-fill-color:transparent}
+[dir=rtl] .hero .intro h1{letter-spacing:0;font-weight:700;line-height:1.08}
+.hero .intro p{font-size:clamp(16px,1.25vw,20px);line-height:1.6;color:#d4dff1;max-width:25em}
+.hero .intro{max-width:540px}
+.hero .inside{padding-block:48px 105px}
+.menu-heading,nav>a>svg{display:none}
+.menu-shade{position:fixed;inset:var(--nav-top,64px) 0 0;z-index:4;background:#020c22a6;backdrop-filter:blur(7px)}
+.mobile-menu{width:44px;height:44px;align-items:center;justify-content:center;border:1px solid #47618b;border-radius:12px}
+@media(max-width:1050px) and (min-width:701px){.hero .intro{max-width:52%}}
+@media(max-width:930px){
+ .expanded nav{position:absolute;top:100%;inset-inline:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:0;margin:0;padding:20px max(5.5%,20px) 25px;background:#081b39;border-bottom:1px solid #3c5680;box-shadow:0 20px 35px #020a294a;max-height:calc(100dvh - 70px);overflow:auto;overscroll-behavior:contain;animation:arrive .2s both}
+ .menu-heading{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8da9d2;padding:5px 15px 17px}
+ .expanded nav a{display:flex;align-items:center;justify-content:space-between;gap:18px;flex:none;width:100%;padding:18px 16px;min-height:61px;border-bottom:1px solid #ffffff12;font-size:18px;line-height:1.3;font-weight:550;color:#d8e4f7;border-radius:9px;letter-spacing:-.02em}
+ .expanded nav a:last-child{border-bottom:0}
+ .expanded nav a.active{color:white;background:#245bea27;border-color:transparent;box-shadow:inset 3px 0 #4c85ff}
+ [dir=rtl] .expanded nav a.active{box-shadow:inset -3px 0 #4c85ff}
+ .expanded nav a:after{display:none}
+ .expanded nav a>svg{display:block;color:#8bb2ff}
+ [dir=rtl] .expanded nav a{font-size:20px;font-weight:700;letter-spacing:0}
+ [dir=rtl] .menu-heading{letter-spacing:0;font-size:14px}
+}
+@media(max-width:700px){
+ .hero .intro,[dir=rtl] .hero .intro{max-width:100%;margin-inline:0}
+ .hero .intro h1,[dir=rtl] .hero .intro h1{font-size:clamp(46px,13vw,76px);margin:16px 0;line-height:1.06}
+ .hero .intro h1 em{display:inline}
+ .hero .intro p{font-size:16px;max-width:28em}
+ .hero .inside{padding-top:clamp(218px,32dvh,315px);padding-bottom:87px}
+ .hero .cta{gap:10px;flex-wrap:nowrap}
+ .hero .cta .btn{border-radius:12px;min-height:48px;font-size:13px;padding:10px 9px}
+ .head-actions{gap:11px}
+ .expanded nav{max-height:calc(100dvh - 64px)}
+}
+@media(max-width:370px){.hero .intro p{font-size:14px}.hero .cta .btn{font-size:12px;padding-inline:7px}.expanded nav a{padding-block:14px;min-height:54px}.expanded nav{padding-top:12px;padding-bottom:16px}}
+@media(max-width:700px){
+ .hero-foot{gap:10px;flex-wrap:wrap}
+ .hero-foot .place{font-size:9px;letter-spacing:0;gap:4px}
+ .hero-foot .carousel{gap:5px;margin-inline-start:auto}
+ .hero-foot .counter{gap:6px;margin:0;font-size:10px}
+ .hero-foot .track{width:28px}
+ .hero-foot .circle{width:30px;height:30px}
+ .hero-foot [data-do=autoplay]{width:28px}
+}

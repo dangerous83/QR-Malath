@@ -1,4 +1,3 @@
-import '@fontsource/anton/latin.css'
 import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/tajawal/arabic-400.css'
 import '@fontsource/tajawal/arabic-700.css'
@@ -54,11 +53,11 @@ function visitor(){
   const description=register?t('Be part of Helmet Zone. Register as an investor, an individual rider or a motorcycle club.','كن جزءاً من هيلمت زون. سجّل كمستثمر أو درّاج مستقل أو نادي دراجات نارية.'):t('Listen, explore and keep in touch with Malath.','استمع واكتشف وابق على تواصل مع ملاذ.')
   $('#app').innerHTML=`
     <header><div class="wrap top">${logo()}
-      <nav>${nav.map(([id,en,ar],i)=>`<a href="/${id}" class="${!i?'active':''}">${t(en,ar)}</a>`).join('')}</nav>
+      <nav id="primary-nav" aria-label="${t('Main navigation','القائمة الرئيسية')}"><div class="menu-heading">${t('Explore Malath Connect','اكتشف ملاذ كونكت')}</div>${nav.map(([id,en,ar],i)=>`<a href="/${id}" class="${!i?'active':''}"><span>${t(en,ar)}</span>${icon('ArrowRight',19)}</a>`).join('')}</nav>
       <div class="head-actions">${languages()}<span class="divider"></span>
       <button class="share" data-do="share" aria-label="${t('Share QR','مشاركة الرمز')}">${icon('QrCode',19)}<span>${t('Share QR','مشاركة الرمز')}</span></button>
-      <button class="mobile-menu" aria-expanded="false" aria-label="${t('Navigation','القائمة')}" data-do="menu">${icon('Menu',23)}</button></div>
-    </div></header>
+      <button class="mobile-menu" aria-controls="primary-nav" aria-expanded="false" aria-label="${t('Navigation','القائمة')}" data-do="menu">${icon('Menu',23)}</button></div>
+    </div></header><button class="menu-shade" data-do="dismiss-menu" tabindex="-1" aria-label="${t('Close navigation','إغلاق القائمة')}" hidden></button>
     <main>
     ${corporate|| (page==='/discover'?`
     <section id="experience" class="hero">
@@ -66,7 +65,7 @@ function visitor(){
       <div class="wrap inside">
         <div class="intro">
           <a class="eyebrow" href="/projects">${icon('ArrowLeft',16)} ${t('All projects','كل المشاريع')}</a>
-          <h1>${first.en==='Helmet Zone'&&first.ar==='هيلمت زون'?t('HELMET <em>ZONE</em>','هيلمت <em>زون</em>'):name('master')}</h1>
+          <h1>${first.en==='Helmet Zone'&&first.ar==='هيلمت زون'?t('Helmet <em>Zone</em>','هيلمت <em>زون</em>'):name('master')}</h1>
           <p>${esc(t(first.description,first.arabic))}</p>
           <div class="cta"><a class="btn red" ${links('video')} data-item="video">${icon('Play',18)}${t('Watch project film','شاهد فيلم المشروع')}</a>
           <a class="btn outline" ${links('story')} data-item="story">${icon('Headphones',19)}${t('Malath’s story','قصة ملاذ')}</a></div><a class="all-options inline" href="/menu">${icon('Layers',17)} ${t('All project options','جميع خيارات المشروع')} ${icon('ArrowRight',16)}</a>
@@ -161,6 +160,25 @@ async function route(reset=false){
   if(media.includes(id))openMedia(id)
   else if(['investors','riders'].includes(id))openForm(id)
 }
+function toggleMenu(force){
+  const header=$('header'),button=$('.mobile-menu')
+  if(!button)return
+  const open=force??!header.classList.contains('expanded')
+  header.classList.toggle('expanded',open)
+  button.setAttribute('aria-expanded',String(open))
+  button.setAttribute('aria-label',open?t('Close navigation','إغلاق القائمة'):t('Navigation','القائمة'))
+  button.innerHTML=icon(open?'X':'Menu',23)
+  const shade=$('.menu-shade')
+  if(shade){shade.hidden=!open;shade.style.setProperty('--nav-top',header.getBoundingClientRect().bottom+'px')}
+  $('main').inert=open
+  if($('footer'))$('footer').inert=open
+  if(open)$('#primary-nav a').focus({preventScroll:true})
+  else button.focus({preventScroll:true})
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('header.expanded')){e.preventDefault();toggleMenu(false)}
+})
+matchMedia('(min-width:931px)').addEventListener('change',e=>{if(e.matches&&$('header.expanded'))toggleMenu(false)})
 document.addEventListener('click',async e=>{
   const item=e.target.closest('[data-item]')
   if(item){
@@ -174,7 +192,8 @@ document.addEventListener('click',async e=>{
     case 'autoplay':slidePaused=!slidePaused;autoplayButton();scheduleSlide();break
     case 'next':drawSlide(1);break
     case 'prev':drawSlide(-1);break
-    case 'menu':btn.setAttribute('aria-expanded',$('header').classList.toggle('expanded'));break
+    case 'menu':toggleMenu();break
+    case 'dismiss-menu':toggleMenu(false);break
     case 'language':state.ar=!state.ar;localStorage.setItem('hz-lang',t('en','ar'));route(true);break
     case 'share':await ready.catch(()=>{});await share(contextId());break
   }
