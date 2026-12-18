@@ -142,6 +142,7 @@ function language(){
 }
 async function route(reset=false){
   const id=location.hash.slice(1)
+  if(sheet.open&&sheet.classList.contains('share-sheet')&&reset&&!id)return
   clearSheet()
   language()
   if(id==='admin'||id.startsWith('admin/'))return showAdmin(id.split('/')[1])
@@ -175,7 +176,7 @@ document.addEventListener('click',async e=>{
     case 'prev':drawSlide(-1);break
     case 'menu':btn.setAttribute('aria-expanded',$('header').classList.toggle('expanded'));break
     case 'language':state.ar=!state.ar;localStorage.setItem('hz-lang',t('en','ar'));route(true);break
-    case 'share':await share(contextId());break
+    case 'share':await ready.catch(()=>{});await share(contextId());break
   }
 })
 sheet.addEventListener('cancel',e=>{e.preventDefault();home()})
@@ -185,8 +186,11 @@ sheet.addEventListener('click',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)home()
 })
 state.links={...defaults}
-if(!location.hash.startsWith('#admin')&&!current()&&path()!=='/profile'){language();visitor()}
-try {Object.assign(state,await api('info'))}
+language()
+if(!location.hash.startsWith('#admin')&&!current()&&path()!=='/profile')visitor()
+else $('#app').innerHTML=`<div class="boot" role="status">${logo()}<span>${t('Loading Malath Connect…','جار تحميل ملاذ كونكت…')}</span></div>`
+const ready=api('info')
+try {Object.assign(state,await ready)}
 catch {notify(t('Connection unavailable. Please reload.','تعذر الاتصال، يرجى تحديث الصفحة.'))}
 window.addEventListener('hashchange',()=>route())
 route(true)

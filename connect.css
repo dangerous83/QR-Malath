@@ -130,3 +130,18 @@ label select{margin-top:6px}
 }
 @media(max-width:370px){.top:has(.back) .brand{display:none}.welcome p,[dir=rtl] .welcome p{font-size:14px}.landing-body{min-height:440px;padding:125px 0 12px;gap:14px}.welcome h1{margin:8px 0}.spotlight img{height:49px}}
 
+.boot{margin:auto;display:grid;place-items:center;gap:24px;color:#bfd2f2;font-size:15px}
+.boot img{animation:pulse 1s ease-in-out alternate infinite}
+@keyframes pulse{to{opacity:.5}}
+@media(max-width:700px) and (max-height:735px){
+.landing-body{min-height:0;padding-top:112px;gap:18px;padding-bottom:14px}
+.welcome h1{margin:10px 0}.welcome .cta{margin-top:15px}
+.welcome p,[dir=rtl] .welcome p{font-size:14px}
+.landing:before{background:linear-gradient(0deg,#06152e 0% 48%,#06152ed4 59%,transparent 88%)}
+.skyline{height:51%}
+}
+@media(max-height:620px) and (max-width:700px){
+.landing-body{gap:13px;padding-block:100px 11px}
+.welcome .cta{margin-top:12px}
+.landing:before{background:linear-gradient(0deg,#06152e 0% 53%,#06152ec7 68%,transparent 90%)}
+}
