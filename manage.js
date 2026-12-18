@@ -2,7 +2,7 @@ import {state,t,name,ids,entry,esc,$,icon,api,dialog,sheet,address,notify,downlo
 import {codes,media,defaults,builtIn,external,types,maxFile,fileUrl,available,customPath} from './catalog.js'
 import {drawQR,share,zipAll,printNote} from './print.js'
 
-const doc=()=>state.profile?fileUrl(state.profile):'/Malath-Overview.pdf'
+const doc=()=>state.profile?fileUrl(state.profile):'/Malath-Overview.pdf?v=f6d88a02'
 const active=id=>available(state,entry(id))||!entry(id)
 const owner=id=>entry(id)?.project||(['profile','hub','website','instagram','whatsapp','anthem'].includes(id)?'hub':entry(id)?.id||'master')
 const options=(selected,all=false)=>(all?`<option value="">${t('All projects','كل المشاريع')}</option>`:'')+['hub',...state.projects.map(x=>x.id)].map(id=>`<option value="${id}" ${selected===id?'selected':''}>${name(id)}</option>`).join('')
@@ -136,7 +136,7 @@ export function library(root){
   function render(){
     const found=ids(true).filter(id=>(!$('#filter').value||owner(id)===$('#filter').value)&&[id,name(id),entry(id)?.ar,entry(id)?.en].join(' ').toLowerCase().includes($('#search').value.toLowerCase()))
     $('.codes').innerHTML=found.slice(0,limit).map(id=>`<article class="codebox"><div class="bar">
-    <div class="qr thumb" data-qr="${id}"></div><span class="pill">${!active(id)?txt.paused():media.includes(id)&&!state.links[id]?t('Awaiting media','بانتظار الوسائط'):id==='profile'&&!state.profile?t('Preview','معاينة'):name(owner(id))}</span></div>
+    <div class="qr thumb" data-qr="${id}"></div><span class="pill">${!active(id)?txt.paused():media.includes(id)&&!state.links[id]?t('Awaiting media','بانتظار الوسائط'):name(owner(id))}</span></div>
     <h3>${name(id)}</h3><div class="muted" dir="ltr">/q/${id}</div><div class="dest" dir="ltr">${esc(destination(id))}</div>${controls(id)}</article>`).join('')||`<p>${t('No matching codes','لا توجد رموز مطابقة')}</p>`
     $('#more').hidden=found.length<=limit
     wire($('.codes'),refresh)
@@ -150,7 +150,7 @@ export function library(root){
 export function profile(root){
   root.innerHTML=`<div class="bar"><h2>${name('profile')}</h2></div>
     <div class="codebox content"><div class="qr thumb" data-qr="profile"></div>
-    <h3>${state.profile?t('Published PDF','الملف المنشور'):t('Preview · Awaiting approved PDF','معاينة · بانتظار الملف المعتمد')}</h3>
+    <h3>${state.profile?t('Published PDF','الملف المنشور'):t('Published PDF · 20 pages','الملف المنشور · ٢٠ صفحة')}</h3>
     <div dir="ltr" class="short-url">${esc(address('profile'))}</div>
     <div class="row"><button id="publish" class="btn red">${icon('UploadCloud')} ${t('Upload new PDF','رفع ملف جديد')}</button>
     <a class="control" href="${esc(doc())}" target="_blank">${t('View PDF','عرض الملف')}</a><button class="control" data-share="profile">${icon('QrCode',16)} ${txt.export()}</button></div>${printNote()}</div>`
