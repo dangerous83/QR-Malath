@@ -4,7 +4,7 @@ import {player} from './visitors.js'
 
 export const corporateName=()=>t('Malath Real Estate Investment','ملاذ للاستثمار العقاري')
 export const brand=()=>t('Malath Connect','ملاذ كونكت')
-const profileUrl=()=>state.profile?fileUrl(state.profile):'/Malath-Overview.pdf?v=f6d88a02'
+const profileUrl=()=>state.profile?fileUrl(state.profile):'/Malath-Overview.pdf?v=021e9687'
 export const path=()=>location.pathname.replace(/\/$/,'')||'/'
 export const current=()=>path().split('/')[2]
 export const contextId=()=>current()&&available(state,entry(current()))?current():({'/profile':'profile','/discover':'master','/menu':'master','/register':'master'})[path()]||'hub'
@@ -49,7 +49,7 @@ function profile(){
     <div class="copy">${caption(brand())}<h1>${name('profile')}</h1>
     <h2>${corporateName()}</h2>
     <p>${t('Malath develops modular retail spaces in Abu Dhabi. Our first project on Malath Connect, Helmet Zone, brings riders, café operators and investors together around a motorcycle helmet-inspired kiosk.','تطوّر ملاذ مساحات تجارية معيارية في أبوظبي. ويجمع «هيلمت زون»، أول مشاريعنا على ملاذ كونكت، الدرّاجين وأصحاب المقاهي والمستثمرين حول أكشاك مستوحاة من خوذة الدرّاجة النارية.')}</p>
-    ${state.profile?'':`<p class="muted">${t('Arabic and English · 20 pages · PDF (3.4 MB)','العربية والإنجليزية · ٢٠ صفحة · ملف PDF بحجم ٣٫٤ ميغابايت')}</p>`}
+    ${state.profile?'':`<p class="muted">${t('Arabic and English · 17 pages · PDF (15.5 MB)','العربية والإنجليزية · ١٧ صفحة · ملف PDF بحجم ١٥٫٥ ميغابايت')}</p>`}
     <div class="cta"><a class="btn red" href="${pdf}" target="_blank" rel="noopener">${icon('BookOpen',18)} ${t('View PDF','عرض الملف')}</a>
     <a class="btn outline" href="${pdf}${state.profile?'&amp;download=1':''}" download="Malath-Profile.pdf">${icon('Download',18)} ${t('Download PDF','تنزيل الملف')}</a></div></div>
     <a class="folio${state.profile?'':' profile-cover'}" href="${pdf}" target="_blank" rel="noopener" aria-label="${t('View corporate profile PDF','عرض الملف التعريفي للشركة')}">

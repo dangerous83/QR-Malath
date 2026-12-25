@@ -37,7 +37,7 @@ const slides=[
   ['plaza','The destination','الوجهة','Two riders chatting over coffee beside a motorcycle at the kiosk','درّاجان يتبادلان الحديث بجوار دراجة نارية أمام كشك القهوة'],
   ['coffee','Inside the kiosk','داخل الكشك','A barista pours milk into a latte for a rider','باريستا يصب الحليب في قهوة أحد الدرّاجين']
 ]
-const nav=[['','Home','الرئيسية'],['projects','Projects','المشاريع'],['profile','Corporate profile','الملف التعريفي'],['register','Register','التسجيل'],['connect','Contact','تواصل']]
+const nav=[['','Home','الرئيسية'],['projects','Projects','المشاريع'],['profile','Profile','الملف التعريفي'],['register','Register','التسجيل'],['connect','Contact','تواصل']]
 function visitor(){
   clearTimeout(slideTimer)
   const links=id=>offsite(id,state.links[id])?`href="${esc(state.links[id])}" target="_blank" rel="noopener noreferrer"`:`href="#${id}"`
