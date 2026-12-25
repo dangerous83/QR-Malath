@@ -10,7 +10,9 @@ import {generateClientTokenFromReadWriteToken} from '@vercel/blob/client'
 import {cloud,prefix,root,read,transaction} from './store.js'
 import {codes,defaults,helmet,types,maxFile,media,supportedUrl,isImage,fileUrl,available} from './catalog.js'
 
-export const initial=raw=>raw?.revision?{...raw,links:{...raw.links,anthem:raw.links?.anthem||defaults.anthem}}:{revision:0,projects:[helmet],items:[],links:{...defaults,...raw,anthem:raw?.anthem||defaults.anthem},profile:'',files:{}}
+// Saved settings may still hold the previous film address.
+const film=link=>link===undefined||link==='https://malathinvestment.com/assets/kiosk-helmet-video-DIrWpbFR.mp4'?defaults.video:link
+export const initial=raw=>raw?.revision?{...raw,links:{...raw.links,anthem:raw.links?.anthem||defaults.anthem,video:film(raw.links?.video)}}:{revision:0,projects:[helmet],items:[],links:{...defaults,...raw,anthem:raw?.anthem||defaults.anthem,video:film(raw?.video)},profile:'',files:{}}
 export const config=async()=>initial(await read('settings/links'))
 export function published(db){
   return {...db,projects:db.projects.filter(p=>!p.paused),items:db.items.filter(i=>available(db,i))}

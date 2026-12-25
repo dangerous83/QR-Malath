@@ -14,7 +14,7 @@ export const codes = Object.keys(catalog)
 export const media = ['video','story','anthem']
 export const external = ['website','instagram','whatsapp']
 export const defaults = Object.freeze({
-  master: '', video: 'https://malathinvestment.com/assets/kiosk-helmet-video-DIrWpbFR.mp4',
+  master: '', video: '/Malath-Film.mp4',
   story: 'https://drive.google.com/file/d/16kTvt4WJGwD8iPvkH94aXEaIittSfNQf/view', investors: '', riders: '',
   website: 'https://malathinvestment.com/',
   instagram: 'https://www.instagram.com/malath1_uae/',
