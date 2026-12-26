@@ -64,10 +64,23 @@ export function openForm(id,code) {
     data.phone=data.phone.replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)%16))
     try{
       const {id:ref}=await api('register',{...data,code,type:id,source:state.source,consent:form.elements.consent.checked,locale:t('en','ar')})
+      alertStaff(ref,data.role||(riders?'rider':'investor'))
       if(!form.isConnected)return
       dialog(t('Registration received','تم استلام التسجيل'),`<div class="content success">${icon('Check',36)}<h3>${t('Thank you,','شكراً لك،')} ${esc(data.name.trim())}</h3><p>${t('Your details have been saved for Malath’s team.','تم حفظ بياناتك لدى فريق ملاذ.')}</p><p class="muted">${t('Reference','المرجع')} <bdi>${ref.slice(0,8).toUpperCase()}</bdi></p><button class="btn outline" data-do="close">${t('Close','إغلاق')}</button></div>`)
     }catch(err){
       msg.textContent=err.message==='fields'?t('Check your name, email and phone number (7–15 digits).','تحقق من الاسم والبريد الإلكتروني ورقم الهاتف (من ٧ إلى ١٥ رقماً).'):err.message==='limit'?t('Please wait a minute before trying again.','يرجى الانتظار دقيقة قبل المحاولة مجدداً.'):t('Unable to confirm registration. Please check your connection and try again.','تعذر تأكيد التسجيل. تحقق من الاتصال ثم حاول مجدداً.')
     }finally{btn.disabled=false}
   }
+}
+
+// Email Malath that a registration is waiting. Personal details stay on this site.
+function alertStaff(ref,role){
+  if(location.hostname!=='connect.malathinvestment.com')return
+  const code=ref.slice(0,8).toUpperCase()
+  const type={investor:'Investor / مستثمر',rider:'Rider / درّاج',club:'Motorcycle club / نادي دراجات نارية'}[role]||role
+  fetch('https://formsubmit.co/ajax/contact@malathinvestment.com',{
+    method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({_subject:'Malath Connect • New registration • '+code,_template:'table',
+      Type:type,Reference:code,'View details':location.origin+'/#admin'})
+  }).then(r=>r.json()).then(r=>{if(String(r.success)!=='true')console.warn('Registration alert:',r.message)}).catch(()=>console.warn('Registration alert not sent'))
 }
