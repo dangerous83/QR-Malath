@@ -60,7 +60,12 @@ async function send(row,config){
 
 async function deliver(key,row,config){
   let status='accepted'
-  try{await send(row,config)}catch{status='failed'}
+  try{await send(row,config)}catch(e){
+    status='failed'
+    // Codes only: provider messages can contain addresses.
+    console.warn('Registration email failed',e.code||e.name,e.responseCode||'')
+  }
+  if(status==='accepted')console.log('Registration email accepted',row.id.slice(0,8))
   // Never recreate a deleted registration or overwrite a more recent attempt.
   await updateLead(key,current=>current.mail?.started===row.mail.started&&current.mail.status==='sending'?
     {...current,mail:{status,updated:Date.now()}}:null)
