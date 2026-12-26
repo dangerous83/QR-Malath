@@ -6,7 +6,8 @@ export const recipient='contact@malathinvestment.com'
 function sender(){
   const env=process.env
   if(env.VERCEL_ENV && env.VERCEL_ENV!=='production')return null
-  const from=env.MAIL_FROM?.trim()
+  // With SMTP, send as the signed-in mailbox. Resend needs its own verified sender.
+  const from=(!env.RESEND_API_KEY&&env.SMTP_USER?.includes('@')?env.SMTP_USER:env.MAIL_FROM)?.trim()
   if(!from||!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(from))return null
   if(env.RESEND_API_KEY)return {from,token:env.RESEND_API_KEY}
   const port=Number(env.SMTP_PORT||587)
